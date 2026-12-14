@@ -1,0 +1,18 @@
+[Unit]
+Description=Game Panel (ADB controlled)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gamepanel
+WorkingDirectory=/opt/gamepanel
+Environment=PATH=/opt/gamepanel/.venv/bin:/usr/local/bin:/usr/bin:/bin
+Environment=GAMEPANEL_HOST=127.0.0.1
+Environment=GAMEPANEL_PORT=5710
+ExecStart=/opt/gamepanel/.venv/bin/python /opt/gamepanel/gamepanel.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

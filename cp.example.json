@@ -1,0 +1,6 @@
+{
+  "base": "https://YOUR-CAST-SERVICE.example",
+  "user": "YOUR_CAST_SERVICE_USERNAME",
+  "pass": "SET_A_PRIVATE_PASSWORD_HERE",
+  "device": "YOUR_DEVICE_ID"
+}

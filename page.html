@@ -1,0 +1,1683 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>游戏云控</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#f5f7fc; --card:#ffffff; --field:#f5f8fc; --line:#e0e8f3;
+    --txt:#1c2c46; --dim:#526780; --muted:#61748d;
+    --blue:#2457b6; --primary:#2d62c4; --green:#116e4b; --amber:#8b510d; --red:#a83040;
+    --shadow:0 8px 26px rgba(38,64,108,.08);
+  }
+  *, *::before, *::after { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; min-height:100%; }
+  body {
+    background:radial-gradient(54rem 28rem at 15% -12rem,#eaf2ff 0%,transparent 72%),var(--bg);
+    color:var(--txt); font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button, select, input { font:inherit; }
+  button { cursor:pointer; }
+  button:disabled { cursor:default; }
+  :focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+  .icon { width:18px; height:18px; flex:none; display:block; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .wrap {
+    width:min(100%,1100px); margin:0 auto; padding:20px 16px 28px;
+    padding-top:max(20px,env(safe-area-inset-top,0px));
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
+  }
+  .top { display:flex; align-items:center; gap:12px; min-width:0; margin-bottom:16px; }
+  .logo {
+    width:44px; height:44px; flex:none; display:grid; place-items:center; border-radius:15px;
+    color:#2453aa; background:linear-gradient(145deg,#eef5ff,#d4e5ff); box-shadow:0 8px 24px #355b9720;
+  }
+  .logo .icon { width:25px; height:25px; }
+  .top-copy { min-width:0; }
+  .eyebrow { margin:0; color:var(--blue); font-size:10px; font-weight:700; letter-spacing:.19em; }
+  .top h1 { margin:1px 0 0; font-size:clamp(21px,5vw,29px); line-height:1.2; letter-spacing:.035em; }
+  .top-device { margin-left:auto; min-width:0; display:grid; justify-items:end; gap:3px; }
+  .device-status {
+    display:flex; align-items:center; gap:7px; white-space:nowrap; padding:4px 10px;
+    background:#f6f9fd; border:1px solid #dfe8f3; border-radius:999px; font-size:11px; font-weight:650; color:var(--dim);
+  }
+  .device-status[data-state="on"] { color:var(--green); background:#ecf8f0; border-color:#cce9d8; }
+  .device-status[data-state="off"] { color:var(--red); background:#fff1f2; border-color:#f0d3d8; }
+  .dot { display:block; width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .dot.on { box-shadow:0 0 0 3px #339f7126; }
+  .fgtxt { max-width:30vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--dim); font-size:11px; }
+  .chips { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0 0 18px; }
+  .chip { min-width:0; display:grid; align-content:center; gap:3px; padding:8px 10px; border:1px solid var(--line); border-radius:12px; background:#ffffff; }
+  .chip .metric-label { min-width:0; display:flex; align-items:center; gap:5px; color:var(--dim); font-size:11px; white-space:nowrap; }
+  .chip .icon { width:13px; height:13px; color:var(--blue); }
+  .chip b {
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; line-height:1.3;
+    color:var(--txt); font-variant-numeric:tabular-nums;
+  }
+  .chip b[data-state="on"] { color:var(--green); }
+  .chip b[data-state="off"] { color:var(--red); }
+  .chip b[data-state="dim"] { color:var(--amber); }
+  .view-nav {
+    position:fixed; z-index:20; bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    left:max(12px,env(safe-area-inset-left,0px)); right:max(12px,env(safe-area-inset-right,0px));
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
+    max-width:480px; margin:0 auto; padding:4px; border-radius:14px; border:1px solid var(--line);
+    background:#ffffff; box-shadow:0 6px 26px #283e6724;
+  }
+  .view-nav a {
+    min-width:0; min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px;
+    border:1px solid transparent; border-radius:9px; color:var(--dim);
+    text-decoration:none; white-space:nowrap; font-size:13px; font-weight:650;
+  }
+  .view-nav .icon { width:16px; height:16px; }
+  .view-nav a[aria-current="page"] { background:#eaf2ff; border-color:#d5e4fd; color:var(--blue); }
+  .view-nav a[aria-current="page"] .icon { color:var(--blue); }
+  .view-nav a:active { background:#e8f0fe; }
+  .dashboard { min-width:0; }
+  .console-grid { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:16px; }
+  .console-grid > section { min-width:0; scroll-margin-top:12px; }
+  .dashboard > .coc-progress { width:100%; max-width:920px; margin-inline:auto; }
+  .section-head { display:flex; align-items:center; gap:9px; min-width:0; }
+  .section-head h2 { margin:0; color:var(--txt); font-size:16px; font-weight:700; line-height:1.25; }
+  .section-mark { flex:none; width:30px; height:30px; display:grid; place-items:center; border:1px solid #dae7fa; border-radius:9px; color:var(--blue); background:#eef4ff; }
+  .section-mark .icon { width:16px; height:16px; }
+  .section-hint { margin:2px 0 0; color:var(--dim); font-size:11px; }
+  .tasks-panel > .section-head { margin-bottom:9px; }
+  .games { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .game {
+    --accent:var(--blue); --wash:#eff4fc;
+    position:relative; isolation:isolate; min-width:0; overflow:hidden;
+    display:grid; grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:"ico name" "sub sub" "detail detail" "meta meta" "phase action";
+    align-content:start; align-items:center; gap:3px 5px; text-align:left; min-height:44px;
+    border:1px solid var(--line); border-radius:13px; padding:7px 9px;
+    background:linear-gradient(165deg,#f9fbff,var(--card) 48%); color:var(--txt); box-shadow:var(--shadow);
+    transition:border-color .16s,transform .16s,background .16s;
+  }
+  #g_kihan { --accent:#915409; --wash:#fff0dc; }
+  #g_coc { --accent:#16704c; --wash:#e7f7ed; }
+  .game .halo { position:absolute; z-index:-1; inset:-40px -34px auto auto; width:125px; height:114px; border-radius:50%; filter:blur(31px); opacity:.13; pointer-events:none; }
+  .game .ico {
+    grid-area:ico; justify-self:start; width:26px; height:26px; display:grid; place-items:center;
+    border:1px solid #4864801a; border-radius:8px; background:var(--wash); font-size:16px; line-height:1;
+  }
+  .game .nm { grid-area:name; font-size:14px; font-weight:730; letter-spacing:.02em; }
+  .game .sub { grid-area:sub; color:var(--dim); font-size:11px; overflow-wrap:anywhere; }
+  .game .phase {
+    grid-area:phase; justify-self:start; display:flex; align-items:center; gap:3px; white-space:nowrap; border-radius:999px;
+    padding:2px 5px; font-size:10px; font-weight:700; background:#eef2f7; color:#4e6179;
+  }
+  .game .phase::before { content:""; border-radius:50%; width:5px; height:5px; background:currentColor; }
+  .game[data-phase="running"] .phase { color:var(--green); background:#e5f6ec; }
+  .game[data-phase="starting"] .phase { color:var(--blue); background:#ebf2ff; }
+  .game[data-phase="unknown"] .phase { color:var(--amber); background:#fff4e4; }
+  .game.on { border-color:#98cfb3; }
+  .game[data-phase="starting"] { border-color:#afd0f7; }
+  .game .detail { grid-area:detail; color:#31455e; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+  .game .meta { grid-area:meta; color:var(--dim); font-size:11px; font-variant-numeric:tabular-nums; }
+  .game-action {
+    grid-area:action; display:flex; justify-content:flex-end; align-items:center; gap:4px; min-height:22px;
+    color:var(--accent); font-size:11px; font-weight:700; text-align:right;
+  }
+  .game-action::after { content:"›"; font-size:16px; line-height:1; }
+  .game.on .game-action { color:var(--red); }
+  .game[data-phase="unknown"] .game-action { color:var(--dim); }
+  .game:active:not(:disabled) { transform:scale(.983); }
+  .game:disabled { cursor:wait; opacity:.75; }
+  .status { overflow-wrap:anywhere; }
+  .game-status { color:var(--dim); margin:8px 1px 0; font-size:11px; }
+  .game-status[data-tone]:not([data-tone=""]) { padding:7px 9px; border-radius:9px; background:#f5f8fc; border:1px solid var(--line); }
+  .status[data-tone="error"] { color:var(--red); }
+  .status[data-tone="pending"] { color:var(--blue); }
+  .status[data-tone="ok"] { color:var(--green); }
+
+  .run-log { margin-top:10px; padding:8px 10px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .run-log summary { min-height:28px; padding:3px 0; cursor:pointer; font-size:13px; font-weight:700; }
+  .log-head { display:flex; gap:8px; align-items:center; justify-content:space-between; color:var(--dim); font-size:11px; }
+  .log-head button { border:1px solid var(--line); border-radius:8px; background:var(--field); color:var(--blue); min-height:32px; padding:4px 9px; }
+  .log-status { margin:5px 0 0; color:var(--dim); font-size:11px; }
+  .log-list { margin:4px 0 0; padding:0; max-height:270px; overflow:auto; list-style:none; }
+  .log-list li { padding:6px 0; border-top:1px solid var(--line); font-size:11px; overflow-wrap:anywhere; }
+  .log-list time { display:block; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .log-list strong { display:block; font-size:12px; }
+  .log-list span { color:var(--dim); }
+  .log-list li[data-tone="error"] span { color:var(--red); }
+  .zkq-url { display:inline-block; max-width:100%; color:var(--blue); overflow-wrap:anywhere; user-select:all; }
+
+  .preview, .schedule { padding:12px; border:1px solid var(--line); border-radius:17px; background:var(--card); box-shadow:var(--shadow); min-width:0; }
+  .preview > .section-head { margin:0 0 10px; }
+  .stage { position:relative; overflow:hidden; isolation:isolate; width:100%; aspect-ratio:16/9; min-height:142px; border-radius:12px; border:1px solid #dce6f2; background:#eef3f9; }
+  #shot { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; background:#eef3f9; }
+  #shot:not([src]) { visibility:hidden; }
+  #shot[src] + .feed-placeholder { display:none; }
+  .feed-placeholder { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:8px; color:var(--dim); font-size:12px; }
+  .feed-placeholder .icon { width:24px; height:24px; color:var(--muted); }
+  .preview-meta { margin-left:auto; min-width:0; display:flex; flex-direction:column; align-items:flex-end; gap:1px; }
+  .hud { max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--blue); font-size:11px; font-weight:650; }
+  .hud.right { color:var(--muted); font-size:10px; font-weight:500; font-variant-numeric:tabular-nums; }
+  .hud.right:empty { display:none; }
+  .fsbtn, .ctrl button, .schedule button, .ovlbar .x, .import-submit { border:1px solid #dbe5f0; color:var(--txt); background:var(--field); border-radius:10px; }
+  .fsbtn, .import-submit { display:flex; align-items:center; justify-content:center; gap:6px; flex:none; min-height:44px; padding:5px 11px; color:#fff; background:var(--primary); border-color:var(--primary); font-size:12px; font-weight:700; }
+  .fsbtn .icon { width:15px; height:15px; }
+  .ctrl { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; margin:9px 0 0; }
+  .ctrl button { display:grid; align-content:center; justify-items:center; gap:4px; min-height:51px; padding:5px 2px; font-size:11px; white-space:nowrap; }
+  .ctrl .icon { width:16px; height:16px; color:var(--blue); }
+  .ctrl button:disabled { opacity:.54; cursor:wait; }
+  .ctrl button:active:not(:disabled) { transform:scale(.96); }
+  .preview-actions { display:flex; align-items:center; justify-content:space-between; gap:7px; flex-wrap:wrap; margin-top:10px; }
+  .rate-group { display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
+  .preview .tip { margin-top:8px; }
+  .rate-label { color:var(--dim); font-size:11px; }
+  .seg { display:flex; align-items:center; gap:2px; padding:2px; background:#edf2f8; border:1px solid var(--line); border-radius:9px; }
+  .seg button { border:0; border-radius:7px; background:transparent; color:var(--dim); min-height:29px; padding:2px 8px; font-size:11px; white-space:nowrap; }
+  .seg button.sel { color:#2457b6; background:#ffffff; font-weight:700; }
+  .toast { padding:6px 8px; margin-top:7px; border-radius:8px; background:var(--field); color:var(--green); font-size:11px; opacity:0; transition:.18s; }
+  .toast:not(.show) { display:none; }
+  .toast.show { display:block; opacity:1; }
+  .ctrl { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ctrl button[data-action="clean-lock"] { color:var(--red); border-color:#efd8dc; background:#fff8f8; }
+  .ctrl button[data-action="clean-lock"] .icon { color:var(--red); }
+  .tip { margin:8px 0 0; color:var(--dim); font-size:11px; line-height:1.55; }
+
+  .schedule-head, .schedule-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .schedule-head .section-head { flex:1; }
+  .schedule-time, .schedule-hint, .schedule-empty, .schedule-live, .schedule-feedback { margin:0; color:var(--dim); font-size:11px; }
+  .schedule-time { margin-top:2px; }
+  .schedule-enable { position:relative; display:flex; align-items:center; gap:5px; min-height:38px; white-space:nowrap; color:var(--txt); font-size:11px; cursor:pointer; }
+  .schedule-enable input { position:absolute; width:1px; height:1px; opacity:0; }
+  .switch-track { width:31px; height:18px; padding:2px; border-radius:20px; border:1px solid #afc0d6; background:#dae5f0; }
+  .switch-track::after { display:block; content:""; width:12px; height:12px; border-radius:50%; background:#ffffff; transition:transform .17s; }
+  .schedule-enable input:checked + .switch-track { border-color:#2d62c4; background:#2d62c4; }
+  .schedule-enable input:checked + .switch-track::after { background:#ffffff; transform:translateX(12px); }
+  .schedule-enable input:focus-visible + .switch-track { outline:2px solid var(--blue); outline-offset:3px; }
+  .schedule-enable input:disabled + .switch-track { opacity:.52; }
+  .schedule-live { margin-top:10px; padding:7px 9px; border:1px solid #dbe6f5; border-radius:9px; background:#eff5ff; color:#38557b; overflow-wrap:anywhere; }
+  .schedule-feedback:not(:empty) { margin-top:8px; }
+  .schedule-rules:not(:empty) { display:grid; gap:7px; margin-top:9px; }
+  .schedule-empty { margin-top:8px; text-align:center; padding:11px; border:1px dashed #cedbec; border-radius:9px; background:#f6f9fd; }
+  .schedule-actions { margin-top:10px; flex-wrap:wrap; }
+  .schedule button { min-height:37px; padding:4px 9px; font-size:11.5px; }
+  .schedule button:disabled { opacity:.48; }
+  .schedule button.save { margin-left:auto; border-color:#2d62c4; background:#2d62c4; color:#ffffff; font-weight:750; }
+  .schedule button.save:disabled { border-color:#d5deeb; background:#edf1f6; color:#5a6a81; opacity:.75; }
+  .schedule button.remove { color:var(--red); background:#fff3f4; border-color:#f2d5d9; }
+  .rule { display:grid; grid-template-columns:minmax(0,1.18fr) repeat(2,minmax(0,1fr)) auto; align-items:end; gap:6px; padding:8px; border:1px solid var(--line); border-radius:10px; background:#f6f9fd; }
+  .rule label { display:grid; gap:3px; min-width:0; color:var(--dim); font-size:11px; }
+  .schedule select, .schedule input[type="time"] { border:1px solid #d4dfed; border-radius:8px; color:var(--txt); background:var(--field); width:100%; min-width:0; min-height:39px; padding:4px 5px; font-size:16px; }
+  .schedule input[type="time"]::-webkit-date-and-time-value { text-align:left; }
+  .schedule-hint { margin-top:10px; line-height:1.55; }
+
+  .coc-progress { grid-column:1/-1; padding:12px; border:1px solid var(--line); border-radius:17px; background:var(--card); box-shadow:var(--shadow); min-width:0; }
+  .coc-progress > .section-head { margin-bottom:10px; }
+  .coc-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0; }
+  .coc-toolbar select, .coc-toolbar input, .coc-toolbar button { min-height:39px; border:1px solid #d4dfed; border-radius:9px; color:var(--txt); background:var(--field); padding:5px 9px; }
+  .coc-toolbar select { flex:1 1 190px; min-width:0; }
+  .coc-toolbar input { flex:1 1 180px; min-width:0; }
+  .coc-toolbar button { color:var(--blue); }
+  .coc-account-strip { display:flex; gap:8px; overflow-x:auto; padding:3px 1px 9px; margin:2px 0 4px; scrollbar-width:thin; }
+  .coc-account-tab { flex:0 0 auto; min-width:120px; max-width:210px; display:grid; gap:2px; text-align:left; padding:8px 12px; border:1px solid var(--line); border-radius:13px; color:var(--txt); background:var(--card); box-shadow:0 3px 10px #283e6710; }
+  .coc-account-tab[aria-pressed="true"] { border-color:#648ee1; color:#244c9d; background:#edf4ff; box-shadow:0 4px 14px #315db022; }
+  .coc-account-tab b, .coc-account-tab small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .coc-account-tab b { font-size:13px; }
+  .coc-account-tab small { color:var(--dim); font-size:10px; }
+  .coc-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; margin:9px 0; }
+  .coc-stat { min-width:0; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#f6f9fd; }
+  .coc-stat span { display:block; color:var(--dim); font-size:10px; }
+  .coc-stat b { display:block; overflow-wrap:anywhere; margin-top:2px; font-size:13px; font-variant-numeric:tabular-nums; }
+  .coc-upgrades { display:grid; gap:14px; margin-top:12px; }
+  .coc-category-group { min-width:0; }
+  .coc-group-head { display:flex; align-items:center; gap:7px; margin:0 1px 7px; color:#304762; font-size:14px; font-weight:750; }
+  .coc-group-head .coc-group-icon { width:28px; height:28px; display:grid; place-items:center; border-radius:9px; background:#eef4ff; font-size:16px; }
+  .coc-group-head .coc-group-count { display:grid; place-items:center; min-width:23px; height:23px; padding:0 6px; border-radius:999px; color:#2e5ca8; background:#e7efff; font-size:11px; }
+  .coc-upgrade-list { display:grid; gap:7px; }
+  .coc-upgrade { display:grid; grid-template-columns:39px minmax(0,1fr) auto; align-items:center; gap:2px 9px; padding:9px 10px; border:1px solid #dce6f1; border-left:4px solid #27a879; border-radius:12px; background:linear-gradient(110deg,#f7faff,#fff); box-shadow:0 3px 12px #283e670d; }
+  .coc-item-icon { grid-row:1 / span 2; width:35px; height:35px; display:grid; place-items:center; border-radius:10px; background:#eef4ff; font-size:20px; }
+  .coc-upgrade b { min-width:0; overflow-wrap:anywhere; font-size:12px; }
+  .coc-upgrade .coc-timer { color:var(--amber); font-size:11px; font-weight:700; white-space:nowrap; }
+  .coc-upgrade small { grid-column:2 / -1; color:var(--dim); font-size:10px; }
+  .coc-meta, .coc-empty { color:var(--dim); font-size:11px; }
+  .coc-empty { text-align:center; padding:13px; border:1px dashed #cedbec; border-radius:10px; background:#f6f9fd; }
+  .coc-view-tabs { display:flex; gap:4px; padding:4px; margin:12px 0; border-radius:12px; background:#e9eff8; }
+  .coc-view-tabs button { flex:1; min-height:40px; border:0; border-radius:9px; background:transparent; color:var(--dim); font-size:13px; font-weight:650; }
+  .coc-view-tabs button[aria-pressed="true"] { background:#fff; color:var(--blue); box-shadow:0 3px 10px #244c9d12; }
+  .coc-item-search { width:100%; min-height:42px; margin:8px 0 12px; padding:8px 12px; color:var(--txt); border:1px solid var(--line); border-radius:11px; background:#fff; }
+  .coc-inventory { display:grid; gap:9px; }
+  .coc-inventory-group { min-width:0; border:1px solid var(--line); border-radius:13px; background:#fff; overflow:hidden; }
+  .coc-inventory-group > summary { display:flex; align-items:center; gap:8px; min-height:46px; padding:10px 12px; color:var(--txt); font-size:13px; font-weight:700; cursor:pointer; }
+  .coc-inventory-group > summary::after { content:'＋'; margin-left:auto; color:var(--muted); }
+  .coc-inventory-group[open] > summary::after { content:'−'; }
+  .coc-inventory-items { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:7px; padding:0 10px 10px; }
+  .coc-level-card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 8px; padding:9px 10px; border-radius:9px; background:#f4f7fc; font-size:12px; }
+  .coc-level-card b { overflow-wrap:anywhere; }
+  .coc-level-card .coc-level { color:var(--blue); font-weight:700; white-space:nowrap; }
+  .coc-level-card small { grid-column:1/-1; color:var(--dim); font-size:10px; }
+  .coc-snapshot-details { grid-column:1/-1; }
+  .coc-snapshot-details > summary { cursor:pointer; color:var(--muted); font-size:11px; padding:3px 2px; }
+  .coc-snapshot-details .coc-meta { grid-column:1/-1; }
+  body.accounts-view .coc-stat { border:0; background:#fff; box-shadow:0 3px 12px #283e6709; }
+  body.accounts-view .coc-toolbar { margin-top:0; }
+  body.accounts-view .coc-account-tab { padding:10px 13px; min-width:148px; }
+  body.accounts-view .coc-account-tab[aria-pressed="true"] { background:linear-gradient(135deg,#e6efff,#eef0ff); border-color:#94afe5; }
+  body.accounts-view .coc-group-head { margin-top:4px; }
+  body.accounts-view .coc-upgrade { background:#fff; }
+  body.accounts-view .top, body.accounts-view .chips { display:none; }
+  body.accounts-view .wrap { padding-top:max(10px,env(safe-area-inset-top,0px)); }
+  body.accounts-view .coc-progress > .section-head { display:none; }
+  body.accounts-view .coc-progress { padding:12px; }
+  .coc-import-main { margin:0 0 10px; padding:0; border:0; background:transparent; }
+  .coc-import-main > summary { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:4px 10px; border:1px solid #dce6f1; border-radius:10px; background:#f6f9fd; font-size:11px; }
+  .coc-import-main[open] { padding:8px; border:1px solid var(--line); border-radius:12px; background:#f9fbff; }
+  .coc-import-main[open] > summary { border:0; padding:0 2px 6px; background:transparent; }
+  .coc-import-options { display:grid; gap:7px; }
+  .coc-import-nested { margin:0; background:#fff; }
+  @media(max-width:600px) {
+    body.accounts-view .coc-progress { padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; }
+    .coc-upgrade { grid-template-columns:34px minmax(0,1fr); gap:2px 8px; }
+    .coc-item-icon { width:31px; height:31px; }
+    .coc-upgrade .coc-timer { grid-column:2; justify-self:start; }
+    .coc-upgrade small { grid-column:2; }
+  }
+  .coc-import { margin:14px 0 0; padding:9px 11px; border:1px solid var(--line); border-radius:11px; background:var(--field); }
+  .coc-import summary { color:var(--blue); min-height:32px; padding:4px 0; font-size:13px; font-weight:700; cursor:pointer; }
+  .coc-import ol { padding-left:21px; margin:5px 0 9px; color:var(--dim); font-size:12px; }
+  .coc-import li + li { margin-top:3px; }
+  .import-form { display:flex; align-items:end; gap:8px; flex-wrap:wrap; }
+  .import-form label { flex:1 1 195px; min-width:0; color:var(--dim); font-size:11px; }
+  .import-form input { display:block; width:100%; min-width:0; min-height:43px; padding:5px; margin-top:4px; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--txt); font-size:12px; }
+  .import-form input::file-selector-button { padding:6px 8px; margin-right:6px; border:0; border-radius:6px; background:#eaf2ff; color:var(--blue); font:inherit; }
+  .import-submit:disabled { opacity:.58; }
+  .coc-import.coc-import-main { margin:0 0 10px; padding:0; border:0; border-radius:0; background:transparent; }
+  .coc-import.coc-import-main > summary { display:inline-flex; align-items:center; gap:7px; min-height:35px; padding:4px 10px; border:1px solid #dce6f1; border-radius:10px; background:#f6f9fd; font-size:11px; }
+  .coc-import.coc-import-main[open] { padding:8px; border:1px solid var(--line); border-radius:12px; background:#f9fbff; }
+  .coc-import.coc-import-main[open] > summary { border:0; padding:0 2px 6px; background:transparent; }
+  .coc-import.coc-import-nested { margin:0; padding:8px 10px; border-radius:10px; background:#fff; }
+  .import-feedback { margin:7px 0 0; min-height:1.45em; color:var(--dim); font-size:11px; }
+
+  .ovl { position:fixed; inset:0; z-index:60; display:none; flex-direction:column; background:#070a12; }
+  .ovl.show { display:flex; }
+  .ovlbar { display:flex; flex:none; align-items:center; gap:8px; border-bottom:1px solid var(--line); background:var(--card); padding:7px 12px; padding-top:max(7px,env(safe-area-inset-top,0px)); color:var(--txt); font-size:12px; }
+  .ovlbar span, .ovlbar .x { white-space:nowrap; }
+  .ovlbar b { flex:0 1 auto; min-width:0; color:var(--dim); font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ovlbar .seg { flex:none; }
+  .ovlbar .x { margin-left:auto; flex:none; min-height:35px; padding:4px 9px; font-size:11.5px; }
+  .ovl iframe { flex:1 1 0; min-height:0; width:100%; border:0; background:#000; }
+  .adbwrap { flex:1 1 0; min-height:0; position:relative; display:none; align-items:center; justify-content:center; background:#000; overflow:hidden; }
+  .adbwrap.show { display:flex; }
+  #adbshot { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; touch-action:none; display:block; }
+  .ovl .floating { position:absolute; left:50%; bottom:max(12px,env(safe-area-inset-bottom,0px)); transform:translateX(-50%); max-width:92%; padding:5px 10px; border-radius:20px; color:#e4edff; background:#111d32dc; font-size:11px; pointer-events:none; }
+  .ripple { position:absolute; width:36px; height:36px; margin:-18px 0 0 -18px; border:2px solid #9abaff; border-radius:50%; pointer-events:none; animation:rip .45s ease-out forwards; }
+  @keyframes rip { from{transform:scale(.3);opacity:.9} to{transform:scale(1.6);opacity:0} }
+  @media (min-width:880px) {
+    .wrap { padding:26px 24px calc(88px + env(safe-area-inset-bottom,0px)); }
+    .logo { width:49px; height:49px; }
+    .chip { grid-template-columns:1fr auto; align-items:center; padding:10px 13px; }
+    .console-grid { grid-template-columns:minmax(0,1.55fr) minmax(315px,1fr); gap:18px; }
+    .console-grid > .preview { grid-column:1/-1; }
+    .preview .stage { max-height:clamp(260px,48vh,450px); }
+    .game { padding:8px 10px; }
+    .preview, .schedule { padding:15px; }
+    .game .detail, .game .meta, .game .sub { font-size:12px; }
+  }
+  @media (max-width:420px) {
+    .view-nav a { gap:4px; font-size:12px; }
+    .view-nav .icon { width:14px; height:14px; }
+  }
+  @media (max-width:420px), (min-width:880px) {
+    .rule { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .rule-game { grid-area:1/1; } .rule-start { grid-area:2/1; } .rule-end { grid-area:2/2; }
+    .rule .remove { grid-area:1/2; justify-self:end; }
+  }
+  @media (max-width:360px) {
+    .wrap { padding-left:max(10px,env(safe-area-inset-left,0px)); padding-right:max(10px,env(safe-area-inset-right,0px)); }
+    .chip { padding-inline:6px; } .chip .metric-label { gap:3px; } .chip b { font-size:12px; }
+    .preview, .schedule { padding:9px; } .game { padding-inline:9px; }
+    .ovlbar { padding-inline:8px; gap:5px; } .ovlbar .seg button { padding-inline:6px; }
+  }
+  @media (hover:hover) {
+    .view-nav a:not([aria-current="page"]):hover { background:#f2f6ff; color:var(--txt); }
+    .game:not(:disabled):hover { border-color:var(--accent); }
+    .ctrl button:not(:disabled):hover, .ovlbar .x:hover { background:#eaf2ff; }
+    .fsbtn:hover, .import-submit:not(:disabled):hover { background:#2454ae; }
+    .schedule button:not(:disabled):hover, .seg button:hover { filter:brightness(1.11); }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation-duration:.01ms !important; } }
+
+  /* Visual refresh: clearer hierarchy, softer surfaces, and mobile-first spacing. */
+  :root {
+    --bg:#f3f6fc; --card:#fff; --field:#f6f8fc; --line:#dce5f1;
+    --txt:#172943; --dim:#50647e; --muted:#71839b;
+    --blue:#2459b8; --primary:#2864cc; --green:#14724d; --amber:#92540c; --red:#a63242;
+    --shadow:0 10px 28px rgba(33,61,108,.075);
+  }
+  body {
+    background:radial-gradient(54rem 28rem at 7% -13rem,#dce9ff 0%,transparent 73%),
+      radial-gradient(42rem 25rem at 100% 24rem,#edf3ff 0%,transparent 75%),var(--bg);
+    line-height:1.6;
+  }
+  .wrap { width:min(100%,1120px); padding-top:max(22px,env(safe-area-inset-top,0px)); }
+  .top { gap:13px; margin-bottom:18px; }
+  .logo { width:48px; height:48px; border-radius:16px; background:linear-gradient(145deg,#f5f8ff,#d8e7ff); }
+  .eyebrow { font-size:10px; letter-spacing:.14em; }
+  .top h1 { font-size:clamp(23px,5vw,30px); letter-spacing:.01em; }
+  .device-status { min-height:32px; padding:5px 11px; box-shadow:0 2px 8px rgba(32,66,120,.05); }
+  .chips { gap:10px; margin-bottom:20px; }
+  .chip { min-height:66px; padding:10px 12px; border-radius:15px; box-shadow:0 4px 14px rgba(38,64,108,.045); }
+  .chip .metric-label { font-size:11px; }
+  .chip b { font-size:15px; }
+  .view-nav { bottom:calc(10px + env(safe-area-inset-bottom,0px)); padding:5px; border-radius:17px; background:rgba(255,255,255,.94); box-shadow:0 9px 32px rgba(26,47,83,.17); backdrop-filter:blur(16px); }
+  .view-nav a { min-height:46px; border-radius:12px; transition:background .16s,color .16s,transform .16s; }
+  .view-nav a[aria-current="page"] { background:linear-gradient(135deg,#eaf2ff,#e5efff); border-color:#d5e4fb; }
+  .section-head { gap:11px; }
+  .section-head h2 { font-size:17px; letter-spacing:.005em; }
+  .section-mark { width:34px; height:34px; border-radius:11px; background:linear-gradient(145deg,#f2f6ff,#e8f0ff); }
+  .section-hint { font-size:11.5px; }
+  .console-grid { gap:15px; }
+  .game { min-height:108px; gap:6px 8px; padding:11px 12px 9px; border-radius:16px; background:linear-gradient(155deg,#fff,#fbfcff); box-shadow:0 6px 18px rgba(38,64,108,.06); }
+  .game .ico { width:32px; height:32px; border-radius:10px; font-size:19px; }
+  .game .nm { font-size:15px; }
+  .game .sub { font-size:11px; }
+  .game .phase { padding:3px 7px; }
+  .game-action { min-height:26px; font-size:11.5px; }
+  .game:active:not(:disabled), .view-nav a:active { transform:scale(.98); }
+  .preview, .schedule, .coc-progress { padding:15px; border-color:#dce5f1; border-radius:19px; box-shadow:0 9px 26px rgba(36,61,102,.065); }
+  .preview > .section-head { margin-bottom:12px; }
+  .stage { border-radius:15px; border-color:#d8e3f1; background:linear-gradient(145deg,#f5f8fd,#eaf0f8); }
+  .ctrl { gap:7px; margin-top:11px; }
+  .ctrl button { border-radius:12px; background:#f8faff; }
+  .fsbtn, .import-submit { border-radius:12px; box-shadow:0 5px 13px rgba(40,100,204,.2); }
+  .schedule-live { border-radius:11px; padding:9px 11px; }
+  .rule { border-radius:12px; padding:10px; }
+  .coc-progress > .section-head { margin-bottom:13px; }
+  .coc-import { padding:10px 12px; border-radius:13px; background:#f8faff; }
+  .coc-import summary { min-height:38px; display:flex; align-items:center; }
+  .coc-import ol { line-height:1.7; }
+  .coc-summary { gap:9px; }
+  .coc-stat { padding:10px 11px; border-radius:12px; }
+  .coc-upgrades { gap:9px; }
+  .coc-upgrade { padding:10px 12px; border-radius:13px; background:linear-gradient(110deg,#f7faff,#fff); }
+  .coc-upgrade .coc-timer { font-weight:700; }
+  .coc-empty { border-radius:13px; }
+  .run-log { padding:10px 12px; border-radius:13px; }
+  .run-log summary { min-height:34px; display:flex; align-items:center; }
+  .status[data-tone="error"], .status[data-tone="pending"], .status[data-tone="ok"] { border-radius:10px; }
+  button, select, input { -webkit-tap-highlight-color:transparent; }
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline-offset:2px; }
+  @media (min-width:880px) {
+    .console-grid > .preview { grid-column:auto; }
+    .console-grid { grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr); gap:18px; }
+    .preview .stage { max-height:clamp(300px,51vh,480px); }
+    .preview, .schedule { padding:17px; }
+  }
+  @media (max-width:600px) {
+    .wrap { padding-left:max(14px,env(safe-area-inset-left,0px)); padding-right:max(14px,env(safe-area-inset-right,0px)); }
+    .top { margin-bottom:15px; }
+    .chips { gap:8px; margin-bottom:16px; }
+    .chip { min-height:61px; padding:8px 10px; }
+    .console-grid { gap:13px; }
+    .preview, .schedule, .coc-progress { padding:13px; border-radius:17px; }
+    .games { gap:8px; }
+    .game { min-height:104px; padding:9px 10px; }
+    .ctrl { gap:5px; }
+    .ctrl button { min-height:48px; font-size:10.5px; }
+  }
+  @media (max-width:420px) {
+    .chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .chip { grid-template-columns:1fr auto; align-items:center; }
+    .chip .metric-label { white-space:normal; }
+    .chip b { font-size:14px; }
+    .view-nav { left:10px; right:10px; }
+    .coc-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+     .coc-upgrade { grid-template-columns:34px minmax(0,1fr); }
+     .coc-upgrade .coc-timer { grid-column:2; grid-row:auto; }
+     .coc-upgrade small { grid-column:2; }
+  }
+  /* Final mobile polish: keep account switching/search and controls comfortable at 360px. */
+  .coc-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+  .coc-toolbar input { width:100%; min-width:0; }
+  .coc-toolbar button { min-width:64px; min-height:42px; }
+  .coc-account-strip { scroll-snap-type:x proximity; overscroll-behavior-inline:contain; }
+  .coc-account-tab { scroll-snap-align:start; min-height:58px; }
+  .coc-account-tab[aria-pressed="true"] { border-width:2px; box-shadow:0 4px 14px #315db026; }
+  .coc-upgrade { border-left-width:4px; }
+  .coc-inventory-items { grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); }
+  #cocStatus { padding:6px 8px; border-radius:9px; background:#f5f8fc; }
+  #cocStatus[data-tone="error"] { background:#fff1f2; border:1px solid #f0d3d8; }
+  #cocStatus[data-tone="pending"] { background:#edf4ff; border:1px solid #d5e4fb; }
+  #cocStatus[data-tone="ok"] { background:#ecf8f0; border:1px solid #cce9d8; }
+  #cleanLock { color:#a22536; border:2px solid #e9bfc5; background:#fff1f2; font-weight:750; }
+  #cleanLock .icon { color:#a22536; }
+  #panelOff { color:#35547b; border:1px solid #cbd9ea; background:#f0f5fb; }
+  #toast { position:sticky; bottom:calc(68px + env(safe-area-inset-bottom,0px)); z-index:5; padding:9px 11px; border:1px solid var(--line); box-shadow:0 4px 18px #182a461c; font-size:12px; }
+  @media (max-width:380px) {
+    .coc-toolbar { gap:6px; }
+    .coc-account-tab { min-width:135px; padding-inline:9px; }
+    .stage { min-height:126px; }
+    .ctrl button { padding-inline:1px; font-size:10px; }
+    .view-nav { left:8px; right:8px; }
+  }
+  /* Cohesive layout pass: compact console, editorial account header, restrained color. */
+  body { background:linear-gradient(180deg,#eaf1fb 0,#f4f7fb 245px,var(--bg) 540px); }
+  .wrap { padding-top:max(14px,env(safe-area-inset-top,0px)); }
+  .top { padding:12px 14px; border:1px solid #dce6f2; border-radius:18px; background:#ffffffdc; box-shadow:0 5px 18px #2a47700c; }
+  .logo { width:42px; height:42px; border-radius:13px; }
+  .top h1 { font-size:22px; }
+  .chips { gap:7px; margin:0 0 13px; }
+  .chip { min-height:53px; border:0; border-radius:12px; box-shadow:0 3px 12px #2945680b; }
+  .chip .icon { width:12px; height:12px; }
+  .console-grid { gap:11px; }
+  .tasks-panel { padding:13px; border:1px solid var(--line); border-radius:17px; background:#fff; box-shadow:0 7px 22px #2945680c; }
+  .tasks-panel > .section-head { margin:0 0 9px; }
+  .tasks-panel .section-mark { width:30px; height:30px; }
+  .games { gap:8px; }
+  .game { min-height:94px; grid-template-areas:"ico name" "sub sub" "detail detail" "phase action"; gap:4px 7px; padding:9px 10px; border-radius:14px; box-shadow:0 3px 12px #2945680d; }
+  .game .ico { width:28px; height:28px; font-size:17px; }
+  .game .nm { font-size:14px; }
+  .game .phase { font-size:10px; }
+  .game-action { font-size:10.5px; }
+  .preview, .schedule { border-radius:17px; box-shadow:0 6px 20px #2945680c; }
+  .preview { padding:12px; }
+  .preview > .section-head { margin-bottom:9px; }
+  .stage { aspect-ratio:16/8.8; min-height:120px; border-radius:12px; }
+  .preview-actions { margin-top:8px; }
+  .fsbtn { min-height:42px; }
+  .ctrl { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ctrl button { min-height:46px; }
+  .ctrl button[data-action="clean-lock"] { grid-column:auto; }
+  .tip { padding-top:6px; border-top:1px solid #edf1f6; }
+  .schedule { padding:13px; }
+  .schedule-hint { padding:8px 9px; border-radius:10px; background:#f5f8fc; }
+  body.accounts-view .wrap { max-width:760px; padding-top:max(8px,env(safe-area-inset-top,0px)); }
+  body.accounts-view .dashboard > .coc-progress { max-width:none; }
+  body.accounts-view .coc-progress { padding:0 0 16px; }
+  body.accounts-view .coc-toolbar { grid-template-columns:minmax(0,1fr) auto; gap:7px; margin:0 0 8px; }
+  body.accounts-view #cocSearch { min-height:46px; border-radius:13px; background:#fff; box-shadow:0 3px 12px #2945680b; }
+  body.accounts-view #cocRefresh { min-width:68px; min-height:44px; border-radius:12px; background:#fff; }
+  body.accounts-view .coc-account-strip { margin:0 0 8px; padding:4px 2px 10px; }
+  body.accounts-view .coc-account-tab { min-width:160px; min-height:64px; padding:9px 12px; border-radius:14px; box-shadow:0 4px 13px #2945680c; }
+  body.accounts-view .coc-account-tab[aria-pressed="true"] { background:linear-gradient(145deg,#e8f0ff,#f3f6ff); border-color:#6d91d0; box-shadow:0 5px 16px #315db01c; }
+  body.accounts-view .coc-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:10px 0; }
+  body.accounts-view #cocSummary > .coc-stat { position:relative; min-height:66px; padding:9px 10px 8px 12px; border:1px solid #e5ebf4; border-radius:12px; background:#fff; box-shadow:none; }
+  body.accounts-view #cocSummary > .coc-stat:first-child { grid-column:1/-1; min-height:58px; }
+  body.accounts-view #cocSummary > .coc-stat span { font-size:10px; }
+  body.accounts-view #cocSummary > .coc-stat b { margin-top:2px; font-size:14px; }
+  body.accounts-view .coc-snapshot-details { padding:6px 9px; border:1px solid #e5ebf4; border-radius:10px; background:#f9fbfe; }
+  body.accounts-view .coc-view-tabs { position:sticky; top:0; z-index:10; margin:10px 0; border:1px solid #dfe7f2; background:#eaf0f8eF; backdrop-filter:blur(12px); }
+  body.accounts-view .coc-view-tabs button { min-height:43px; }
+  body.accounts-view .coc-group-head { margin-bottom:6px; font-size:13px; }
+  body.accounts-view .coc-group-icon { box-shadow:inset 0 0 0 1px #dce7f8; }
+  body.accounts-view .coc-upgrade { border:1px solid #e2eaf4; border-left:4px solid #35a879; border-radius:12px; box-shadow:0 3px 12px #2945680a; }
+  body.accounts-view .coc-upgrade .coc-item-icon { background:#edf3ff; }
+  body.accounts-view .coc-item-search { position:sticky; top:55px; z-index:8; box-shadow:0 3px 12px #2945680b; }
+  body.accounts-view .coc-inventory { gap:7px; }
+  body.accounts-view .coc-inventory-group { border-radius:12px; box-shadow:0 3px 12px #29456809; }
+  body.accounts-view .coc-inventory-group > summary { min-height:49px; }
+  body.accounts-view .coc-level-card { min-height:47px; align-content:center; background:#f5f8fc; }
+  .view-nav { max-width:440px; }
+  .console-grid { grid-template-areas:"tasks" "preview" "schedule"; }
+  .tasks-panel { grid-area:tasks; }
+  .preview { grid-area:preview; }
+  .schedule { grid-area:schedule; }
+  @media (min-width:880px) {
+    .wrap { padding-top:24px; }
+    .console-grid { grid-template-areas:"tasks preview" "schedule preview"; grid-template-columns:minmax(0,1fr) minmax(360px,1.08fr); align-items:start; gap:14px; }
+    .preview { position:sticky; top:12px; }
+    .preview .stage { max-height:clamp(280px,54vh,480px); }
+    .game { min-height:96px; }
+  }
+  @media (max-width:600px) {
+    .wrap { padding-left:max(12px,env(safe-area-inset-left,0px)); padding-right:max(12px,env(safe-area-inset-right,0px)); }
+    .top { padding:10px 11px; gap:9px; border-radius:15px; }
+    .top-device { max-width:39%; }
+    .device-status { padding-inline:8px; font-size:10px; }
+    .chips { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+    .chip { min-height:51px; display:grid; justify-items:center; gap:1px; padding:6px 3px; }
+    .chip .metric-label { font-size:9.5px; }
+    .chip b { font-size:12px; }
+    .console-grid { grid-template-areas:"tasks" "preview" "schedule"; }
+    .tasks-panel { padding:11px; }
+    .game { min-height:91px; }
+    .preview, .schedule { padding:11px; }
+    .preview-meta { max-width:34%; }
+    .stage { min-height:132px; }
+    .coc-upgrade { grid-template-columns:34px minmax(0,1fr); }
+  }
+  /* Console hierarchy: preview first, game launch cards immediately below it. */
+  body:not(.accounts-view) > .wrap > .top { display:none; }
+  @media (max-width:879px) {
+    .console-grid { grid-template-areas:"preview" "tasks" "schedule"; }
+  }
+  .game { grid-template-columns:30px minmax(0,1fr); }
+  .game .nm { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .game-action { min-width:0; white-space:nowrap; }
+  @media (max-width:380px) {
+    .wrap { padding-left:10px; padding-right:10px; }
+    .games { gap:6px; }
+    .game { grid-template-columns:26px minmax(0,1fr); gap:4px 6px; padding:8px; }
+    .game .nm { font-size:13px; }
+    .game .sub { font-size:10px; }
+    .game-action { font-size:10px; }
+    .chip .metric-label { font-size:9px; }
+    .preview-meta { display:none; }
+    body.accounts-view .coc-account-tab { min-width:145px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M7.5 7h9c2 0 3.3 1.4 3.8 3.5l1.1 4.4c.5 2-1.6 3.3-3.1 2l-2.6-2.1H8.3l-2.6 2.1c-1.5 1.3-3.6 0-3.1-2l1.1-4.4C4.2 8.4 5.5 7 7.5 7Z M8 9.5v4 M6 11.5h4 M15.5 11.5h.1 M18 10h.1"></path></svg>
+    </div>
+    <div class="top-copy">
+      <p class="eyebrow">远程挂机控制台</p>
+      <h1>游戏云控</h1>
+    </div>
+    <div class="top-device">
+      <div class="device-status" id="connBadge" role="status"><span class="dot" id="dot" aria-hidden="true"></span><span id="connLabel">连接中</span></div>
+      <span class="fgtxt" id="fg">Android 手机</span>
+    </div>
+  </header>
+
+  <div class="chips" aria-label="手机状态">
+    <div class="chip"><span class="metric-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="18" height="10" rx="2"></rect><path d="M22 10v4M6 10v4m3-4v4"></path></svg>电量</span><b id="bat">–</b></div>
+    <div class="chip"><span class="metric-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"></rect><path d="M10 17h4"></path></svg>实体屏</span><b id="scr">–</b></div>
+    <div class="chip"><span class="metric-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>画面</span><b id="age" title="距上次截图更新">–</b></div>
+    <div class="chip"><span class="metric-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6 10a3.5 3.5 0 0 0 1 7Z"></path></svg>云端</span><b id="cloud">–</b></div>
+  </div>
+
+  <main class="dashboard">
+    <div class="console-grid" id="view-console">
+      <section class="preview" id="view-screen" aria-labelledby="previewTitle">
+        <div class="section-head">
+          <span class="section-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4"></path></svg></span>
+          <div><h2 id="previewTitle">手机预览</h2><p class="section-hint">实时缩图 · 全屏可控</p></div>
+          <div class="preview-meta">
+            <div class="hud" id="hud">等待连接</div>
+            <div class="hud right" id="hud2"></div>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <img id="shot" alt="手机画面">
+          <div class="feed-placeholder" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg>等待手机画面</div>
+        </div>
+
+        <div class="preview-actions">
+          <button class="fsbtn" type="button" onclick="openFull()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"></path></svg>全屏控制</button>
+          <div class="rate-group">
+            <span class="rate-label" id="rateLabel">刷新</span>
+            <div class="seg" id="rate" role="group" aria-labelledby="rateLabel">
+              <button type="button" data-ms="0">关</button>
+              <button type="button" data-ms="1000">1 秒</button>
+              <button type="button" data-ms="2000" class="sel">2 秒</button>
+              <button type="button" data-ms="5000">5 秒</button>
+            </div>
+          </div>
+        </div>
+        <div class="ctrl" aria-label="手机控制">
+          <button type="button" onclick="key('back')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"></path></svg>返回</button>
+          <button type="button" onclick="key('home')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7m-3-2v10H6V9 m4 10v-5h4v5"></path></svg>桌面</button>
+          <button type="button" id="panelWake" onclick="displayPower(true)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></svg>亮屏</button>
+          <button type="button" id="panelOff" onclick="displayPower(false)" title="只关实体屏，不锁屏，不停挂机"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.6A8.5 8.5 0 0 1 8.4 4 8.6 8.6 0 1 0 20 15.6Z"></path></svg>仅息屏</button>
+          <button type="button" id="cleanLock" data-action="clean-lock" onclick="cleanAndLock()" title="停止游戏及对应脚本，再锁屏"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"></path></svg>清理锁屏</button>
+          <button type="button" onclick="reconnect()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9a8 8 0 0 0-14-3L4 9m0-5v5h5m-5 6a8 8 0 0 0 14 3l2-3m0 5v-5h-5"></path></svg>重连</button>
+        </div>
+        <span class="toast" id="toast" role="status"></span>
+        <p class="tip">「仅息屏」只关手机实体屏，不锁屏也不停脚本。远程点按请用「全屏控制」。</p>
+      </section>
+
+      <section class="tasks-panel" id="view-tasks" aria-labelledby="tasksTitle">
+        <div class="section-head">
+          <span class="section-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10 M6 5v0 M6 12v0"></path></svg></span>
+          <div><h2 id="tasksTitle">游戏任务</h2></div>
+        </div>
+        <div class="games" id="games"></div>
+        <p class="game-status status" id="gameStatus" role="status">点卡片启动；若另一游戏正在挂机，会先关闭它和对应脚本、释放进程内存，再切换。再点运行中的卡片可停止。</p>
+        <details class="run-log" id="runLog">
+          <summary>运行日志</summary>
+          <div class="log-head"><span>最近 35 条 · 北京时间</span><button type="button" id="runLogRefresh">刷新</button></div>
+          <p class="log-status status" id="runLogStatus" role="status">记录面板的手动、排班操作和设备状态变化。</p>
+          <ul class="log-list" id="runLogList" aria-label="最近的运行记录"></ul>
+        </details>
+      </section>
+
+      <section class="schedule" id="view-schedule" aria-labelledby="scheduleTitle">
+        <form id="scheduleForm" novalidate>
+          <div class="schedule-head">
+            <div class="section-head">
+              <span class="section-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"></rect><path d="M8 3v5m8-5v5M4 11h16m-9 3h2m-2 3h4"></path></svg></span>
+              <div><h2 id="scheduleTitle">定时挂机</h2><p class="schedule-time">每天 · 北京时间</p></div>
+            </div>
+            <label class="schedule-enable"><input type="checkbox" id="scheduleEnabled" disabled><span class="switch-track" aria-hidden="true"></span>启用定时</label>
+          </div>
+          <p class="schedule-live" id="scheduleLive" role="status">正在读取定时设置…</p>
+          <div class="schedule-rules" id="scheduleRules"></div>
+          <p class="schedule-empty" id="scheduleEmpty" hidden>暂无时段，可以为两个游戏分别排班。</p>
+          <div class="schedule-actions">
+            <button type="button" id="scheduleAdd" disabled>＋ 添加时段</button>
+            <button type="button" id="scheduleRetry" hidden>重新读取</button>
+            <button type="button" class="save" id="scheduleSave" disabled>保存设置</button>
+          </div>
+          <p class="schedule-feedback status" id="scheduleFeedback" role="status"></p>
+        </form>
+        <p class="schedule-hint">支持跨夜，时段不能重叠。只会自动停止排班启动的游戏；手动停掉后，本时段不会再启动。挂机时建议接电并保持手机解锁。</p>
+      </section>
+    </div>
+
+    <section class="coc-progress" id="view-accounts" aria-labelledby="cocTitle" hidden>
+      <div class="section-head">
+        <span class="section-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg></span>
+        <div><h2 id="cocTitle">账号进度</h2><p class="section-hint">手动导入 JSON 文件，或由紫孔雀完成账号挂机后自动同步</p></div>
+      </div>
+      <details class="coc-import coc-import-main">
+        <summary>导入 / 同步设置</summary>
+        <div class="coc-import-options">
+      <details class="coc-import coc-import-nested" id="cocImportHelp">
+        <summary>手动导入 JSON 文件</summary>
+        <ol id="cocImportSteps">
+          <li>获取单个账号的游戏数据 JSON：游戏内打开设置（齿轮）→「更多设置」→「复制数据/复制 JSON」。zkqcoc 会自动执行复制并读取剪贴板。</li>
+          <li>手动导入时，把剪贴板里的完整 JSON 原文粘贴到文本编辑器，保存为 UTF-8 编码的 <code>.json</code> 文件；不要截图、改字段或选整个游戏备份包。</li>
+          <li>点「选择文件」选中该文件，再点「导入账号数据」。每个文件放一个账号对象，单个文件最大 8 MB；不需要提供游戏账号密码。</li>
+          <li>导入会按游戏数据里的玩家标签更新该账号的最新快照，不会重复新增；可在下方切换账号查看等级、类别和正在升级项目。</li>
+        </ol>
+        <form class="import-form" id="cocImportForm" aria-describedby="cocImportSteps">
+          <label>账号数据文件<input type="file" id="cocImportFile" accept=".json,application/json" required></label>
+          <button type="submit" class="import-submit" id="cocImportSubmit">导入账号数据</button>
+        </form>
+        <p class="import-feedback status" id="cocImportStatus" role="status">仅接受 JSON，单个文件不超过 8 MB，无需填写游戏密码。</p>
+      </details>
+      <details class="coc-import coc-import-nested" id="zkqSyncHelp">
+        <summary>紫孔雀（ZKQ）自动同步设置</summary>
+        <ol>
+          <li>在紫孔雀「特殊设置」中开启「部落小工具」，并确认账号配置里的「智能决策」已开启。</li>
+          <li>「Base URL」填写部署管理员提供的 HTTPS 同步地址，路径为 <code>/api/coc</code>。</li>
+          <li>「小工具邮箱」和「小工具密码」使用部署管理员在本机同步配置中设置的专用凭据。</li>
+          <li>点击「测试」，应显示「验证成功」，然后保存设置。之后紫孔雀每完成一个游戏账号就会自动上传 JSON；刚进入游戏时不会上传。本页最多约 30 秒刷新出来，也可点「刷新」。</li>
+        </ol>
+        <p class="import-feedback">这是紫孔雀专用同步凭据，不是游戏账号密码。请向部署管理员获取，不要将真实凭据写入网页源码或公开截图。</p>
+      </details>
+        </div>
+      </details>
+      <div class="coc-toolbar">
+        <input id="cocSearch" type="search" placeholder="搜索账号名称或标签" aria-label="搜索账号">
+        <select id="cocAccount" aria-label="选择游戏账号" disabled hidden><option>等待账号数据</option></select>
+        <button type="button" id="cocRefresh">刷新</button>
+      </div>
+      <div class="coc-account-strip" id="cocAccountStrip" aria-label="账号快速切换"></div>
+      <p class="coc-meta status" id="cocStatus" role="status">手动导入 JSON，或等待紫孔雀完成账号挂机后的首次同步。</p>
+      <div class="coc-summary" id="cocSummary" hidden></div>
+      <div class="coc-view-tabs" id="cocViewTabs" role="group" aria-label="账号内容" hidden>
+        <button type="button" id="cocTabUpgrades" aria-pressed="true" aria-controls="cocUpgradePanel">升级动态</button>
+        <button type="button" id="cocTabDetails" aria-pressed="false" aria-controls="cocDetailsPanel">账号详情</button>
+      </div>
+      <div id="cocUpgradePanel">
+        <div class="coc-upgrades" id="cocUpgrades" hidden></div>
+        <p class="coc-meta" id="cocNote" hidden>完成时间按导出快照中的剩余秒数估算；游戏加速或助手可能改变实际时间。</p>
+      </div>
+      <div id="cocDetailsPanel" hidden>
+        <div class="coc-summary" id="cocBasicInfo"></div>
+        <p class="coc-meta">按最近同步的账号快照展示，未提供的信息显示为“未提供”。</p>
+        <input class="coc-item-search" id="cocItemSearch" type="search" placeholder="搜索建筑、英雄、兵种名称" aria-label="搜索账号项目">
+        <div class="coc-inventory" id="cocInventory"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="view-nav" aria-label="底部导航">
+    <a href="#console" id="nav-console" aria-controls="view-console" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4m-4-10 3 2 4-4"></path></svg>控制台</a>
+    <a href="#accounts" id="nav-accounts" aria-controls="view-accounts" aria-label="账号进度"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>账号进度</a>
+  </nav>
+
+  <div class="ovl" id="ovl">
+    <div class="ovlbar">
+      <span>全屏控制</span><b id="ovlcard"></b>
+      <div class="seg" id="castmode" role="group" aria-label="投屏方式">
+        <button type="button" data-m="cloud" class="sel">云端</button>
+        <button type="button" data-m="adb">ADB</button>
+      </div>
+      <button type="button" class="x" onclick="closeFull()">关闭</button>
+    </div>
+    <iframe id="cast" title="云端手机投屏" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+    <div class="adbwrap" id="adbwrap">
+      <img id="adbshot" alt="手机全屏控制画面">
+      <div class="floating" id="adbnote">ADB 控制 · 1 秒一帧 · 可点按或滑动</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const K = new URLSearchParams(location.search).get('k') || '__TOKEN__';
+const q = s => s + (s.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K);
+const $ = id => document.getElementById(id);
+const GAMES = __GAMES__;
+const HELPERS = {kihan:'自动精灵', coc:'紫孔雀'};
+const PHASES = {starting:'启动中', running:'运行中', idle:'待启动', unknown:'状态未知'};
+let dev = [0,0], rateMs = 2000, previewTimer = null, toastT = null;
+let castMode = 'cloud', castTimer = null, cloud = null, castSession = 0;
+const VIEWS = {console:'控制台', accounts:'账号进度'};
+const CONSOLE_SECTIONS = {tasks:'view-tasks', screen:'view-screen', schedule:'view-schedule'};
+let activeView = null;
+let latestState = null, stateSeq = 0, stateInFlight = null, gameBusy = false;
+
+const cards = new Map();
+for(const game of GAMES){
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'game';
+  card.id = 'g_' + game.id;
+  card.innerHTML = '<span class="halo" aria-hidden="true"></span><span class="ico" aria-hidden="true"></span>' +
+    '<span class="nm"></span><span class="sub"></span><span class="phase"></span>' +
+    '<span class="detail" hidden></span><span class="meta" hidden></span><span class="game-action"></span>';
+  card.querySelector('.halo').style.background = game.color;
+  card.querySelector('.ico').textContent = game.icon || '🎯';
+  card.querySelector('.nm').textContent = game.name;
+  card.querySelector('.sub').textContent = '一键脚本启动 · ' + HELPERS[game.id];
+  card.addEventListener('click', () => handleGameClick(game));
+  cards.set(game.id, card);
+  $('games').appendChild(card);
+}
+
+function setText(el, text){
+  if(el.textContent !== text) el.textContent = text;
+}
+
+function setStatus(id, text, tone = ''){
+  const el = $(id);
+  setText(el, text);
+  el.dataset.tone = tone;
+}
+
+async function requestJson(path, {timeout = 18000, ...options} = {}){
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try{
+    const response = await fetch(q(path), {...options, cache:'no-store', signal:controller.signal});
+    const data = await response.json().catch(() => null);
+    if(controller.signal.aborted) throw new Error('请求超时，请先查看最新状态。');
+    if(!response.ok || !data || typeof data !== 'object' || Array.isArray(data) || data.ok === false){
+      const message = data && typeof data.error === 'string' ? data.error : '';
+      throw new Error(message || (response.ok ? '服务器未返回有效状态' : `请求失败（HTTP ${response.status}）`));
+    }
+    return data;
+  }catch(error){
+    if(controller.signal.aborted) throw new Error('请求超时，请先查看最新状态。');
+    if(error instanceof TypeError) throw new Error('网络请求失败，请检查连接。');
+    throw error;
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
+function toast(t, color){
+  const el = $('toast');
+  el.textContent = t; el.style.color = color || 'var(--green)'; el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+async function post(url, note){
+  try{
+    const r = await fetch(q(url), {method:'POST'});
+    const j = await r.json().catch(()=>({}));
+    if(note) toast(j.ok === false ? '失败' : note, j.ok === false ? 'var(--red)' : '');
+    return j;
+  }catch(e){ toast('请求失败', 'var(--red)'); return {}; }
+}
+
+function taskOf(state, id){
+  const task = state && state.tasks && state.tasks[id];
+  if(!task || typeof task.running !== 'boolean' || !Object.prototype.hasOwnProperty.call(PHASES, task.phase)) return null;
+  return task;
+}
+
+function gameAction(state, id){
+  const task = taskOf(state, id);
+  if(!state || state.adb !== true || !task || task.phase === 'unknown') return null;
+  if(task.running || task.phase === 'starting' || task.phase === 'running') return 'stop';
+  return task.phase === 'idle' ? 'launch' : null;
+}
+
+function setGameBusy(busy){
+  gameBusy = busy;
+  for(const card of cards.values()) card.disabled = busy;
+}
+
+async function handleGameClick(game){
+  if(gameBusy) return;
+  // Never change a click on an idle card into a stop, or a click on an active card into a launch.
+  const shownAction = gameAction(latestState, game.id);
+  setGameBusy(true);
+  setStatus('gameStatus', '正在核对「' + game.name + '」的状态…', 'pending');
+  let sent = false;
+  try{
+    const current = await readState(true);
+    const action = gameAction(current, game.id);
+    if(!action){
+      setStatus('gameStatus', current.adb !== true ? 'ADB 未连接，未发送指令。' : '无法确认游戏状态，未发送指令。', 'error');
+      return;
+    }
+    if(shownAction !== action){
+      setStatus('gameStatus', '游戏状态已更新，请按卡片上的最新状态再次点击。');
+      return;
+    }
+    const helper = HELPERS[game.id];
+    if(action === 'stop'){
+      if(!window.confirm(`关闭「${game.name}」和「${helper}」？\n只结束这两个应用以释放其进程内存；Android 全局文件缓存由系统按需回收，不会强制清理。`)){
+        setStatus('gameStatus', '已取消关闭。');
+        return;
+      }
+      // Confirmation can stay open while the scheduled period or device state changes.
+      const confirmed = await readState(true);
+      if(gameAction(confirmed, game.id) !== 'stop'){
+        setStatus('gameStatus', '游戏状态已变化，未发送关闭指令。', 'error');
+        return;
+      }
+    }
+    const stopping = action === 'stop';
+    const otherGames = state => GAMES.filter(item => item.id !== game.id && gameAction(state, item.id) === 'stop');
+    const switchFrom = stopping ? [] : otherGames(current);
+    if(switchFrom.length){
+      const names = switchFrom.map(item => `「${item.name}」和「${HELPERS[item.id]}」`).join('、');
+      if(!window.confirm(`切换到「${game.name}」？\n将停止${names}，再启动「${helper}」。`)){
+        setStatus('gameStatus', '已取消切换，原游戏继续运行。');
+        return;
+      }
+      const confirmed = await readState(true);
+      if(gameAction(confirmed, game.id) !== 'launch' ||
+          otherGames(confirmed).map(item => item.id).join(',') !== switchFrom.map(item => item.id).join(',')){
+        setStatus('gameStatus', '运行状态已变化，请刷新后重新确认切换。', 'error');
+        return;
+      }
+    }
+    const switching = switchFrom.length > 0;
+    setStatus('gameStatus', stopping ? `正在关闭「${game.name}」和「${helper}」…` : switching ? `正在停止另一款游戏及脚本，然后启动「${helper}」…` : `正在启动「${helper}」脚本…`, 'pending');
+    sent = true;
+    const switchQuery = stopping ? '' : '&switch_from=' + encodeURIComponent(switchFrom.map(item => item.id).join(','));
+    const result = await requestJson('/api/' + action + '?id=' + encodeURIComponent(game.id) + switchQuery, {method:'POST', timeout:45000});
+    if(result.ok !== true) throw new Error('未确认指令结果，请查看最新状态。');
+    setStatus('gameStatus', result.message || (stopping ? '已关闭「' + game.name + '」和「' + helper + '」。' : '已发送启动指令，进度以设备状态为准。'), 'ok');
+  }catch(error){
+    setStatus('gameStatus', error.message || '请求失败。', 'error');
+  }finally{
+    if(sent) await readState(true).catch(() => {});
+    setGameBusy(false);
+    if(sent && $('runLog').open) loadRunLog();
+  }
+}
+
+let runLogBusy = false;
+async function loadRunLog(){
+  if(activeView !== 'console' || !$('runLog').open || runLogBusy) return;
+  runLogBusy = true;
+  const button = $('runLogRefresh');
+  button.disabled = true;
+  try{
+    const data = await requestJson('/api/run-log');
+    if(!Array.isArray(data.events)) throw new Error('日志数据格式不正确。');
+    const list = $('runLogList');
+    list.textContent = '';
+    for(const event of data.events){
+      const row = document.createElement('li');
+      row.dataset.tone = event.tone;
+      const stamp = document.createElement('time');
+      stamp.textContent = new Date(event.stamp).toLocaleString('zh-CN', {timeZone:'Asia/Shanghai',hour12:false});
+      const title = document.createElement('strong');
+      const game = GAMES.find(g => g.id === event.game);
+      const source = event.source === 'manual' ? '手动' : event.source === 'schedule' ? '排班' : '设备';
+      const action = event.action === 'start' ? '启动' : event.action === 'stop' ? '停止' : '状态';
+      title.textContent = [game && game.name, source + action].filter(Boolean).join(' · ');
+      const message = document.createElement('span');
+      message.textContent = event.message;
+      row.append(stamp, title, message);
+      list.appendChild(row);
+    }
+    setStatus('runLogStatus', data.events.length ? '手动、排班操作及设备状态记录' : '暂无记录；有启停操作或状态变化后会显示。');
+  }catch(e){
+    setStatus('runLogStatus', e.message || '读取运行日志失败。', 'error');
+  }finally{
+    button.disabled = runLogBusy = false;
+  }
+}
+$('runLog').addEventListener('toggle', loadRunLog);
+$('runLogRefresh').addEventListener('click', loadRunLog);
+const key = n => post('/api/key?name=' + n).then(() => setTimeout(refresh, 700));
+async function displayPower(on){
+  const wake = $('panelWake'), off = $('panelOff');
+  if(wake.disabled) return;
+  wake.disabled = off.disabled = true;
+  toast(on ? '正在亮屏…' : '正在仅息屏…', 'var(--blue)');
+  try{
+    const j = await post('/api/key?name=' + (on ? 'wake' : 'panel_off'));
+    if(j.ok) toast(on ? '实体屏已亮' : '已仅息屏，手机未休眠');
+    else toast(j.error || '屏幕控制失败', 'var(--red)');
+  }finally{
+    wake.disabled = off.disabled = false;
+    refresh();
+  }
+}
+async function cleanAndLock(){
+  const button = $('cleanLock');
+  if(button.disabled) return;
+  if(!window.confirm('清理后台并锁屏？\n将停止火影忍者、部落冲突及各自脚本，然后锁屏。其他应用和系统服务不会清理。')) return;
+  button.disabled = true;
+  toast('正在停止游戏脚本并锁屏…', 'var(--blue)');
+  try{
+    const result = await requestJson('/api/clean-lock', {method:'POST', timeout:45000});
+    if(result.ok !== true) throw new Error(result.error || '未能确认清理锁屏完成');
+    toast(result.message || '游戏后台已清理，手机已锁屏');
+  }catch(error){
+    toast(error.message || '清理锁屏失败', 'var(--red)');
+  }finally{
+    button.disabled = false;
+    refresh();
+  }
+}
+const reconnect = () => { toast('重连 adb…', 'var(--blue)'); post('/api/reconnect').then(() => setTimeout(refresh, 2600)); };
+
+function visibleTask(state, id){
+  const task = taskOf(state, id);
+  return task && (state.adb === true || task.phase === 'unknown') ? task : null;
+}
+
+function formatElapsed(since){
+  const t = Math.max(0, Math.floor(Date.now() / 1000 - since));
+  const hours = Math.floor(t / 3600), minutes = Math.floor(t / 60) % 60;
+  return (hours ? hours + ' 小时 ' : '') + (hours || minutes ? minutes + ' 分 ' : '') + (t % 60) + ' 秒';
+}
+
+function renderElapsed(){
+  for(const [id, card] of cards){
+    const task = visibleTask(latestState, id);
+    const parts = [];
+    if(task && Number.isFinite(task.since)) parts.push('已耗时 ' + formatElapsed(task.since));
+    if(task && task.source === 'schedule') parts.push('定时');
+    if(task && task.source === 'manual') parts.push('手动');
+    const meta = card.querySelector('.meta');
+    setText(meta, parts.join(' · '));
+    meta.hidden = !parts.length;
+  }
+}
+
+function renderTasks(state){
+  for(const [id, card] of cards){
+    const task = visibleTask(state, id);
+    const phase = task ? task.phase : 'unknown';
+    const phaseLabel = PHASES[phase];
+    const taskLabel = task && task.label !== phaseLabel ? task.label : '';
+    const detail = card.querySelector('.detail');
+    const description = [taskLabel, task && task.detail !== taskLabel ? task.detail : ''].filter(Boolean).join(' · ');
+    const hint = phase !== 'unknown' ? '' : (!state ? '未取得设备状态' : state.adb !== true ? 'ADB 未连接' : '暂时无法确认');
+    card.dataset.phase = phase;
+    const action = gameAction(state, id);
+    card.classList.toggle('on', action === 'stop');
+    setText(card.querySelector('.phase'), phaseLabel);
+    setText(card.querySelector('.game-action'), action === 'stop' ? '停止任务' : action === 'launch' ? '启动脚本' : '等待设备');
+    setText(detail, description || hint);
+    detail.hidden = !(description || hint);
+  }
+  renderElapsed();
+}
+
+/* ---------- 定时：表单草稿与后台实时状态分开 ---------- */
+let savedSchedule = null, observedSchedule = null, scheduleStateFloor = 0;
+let scheduleBusy = false, scheduleLoadError = false, scheduleStateOffline = false;
+const scheduleForm = $('scheduleForm');
+const scheduleRows = $('scheduleRules');
+const validTime = time => typeof time === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
+const minuteOf = time => +time.slice(0, 2) * 60 + +time.slice(3);
+const allowedGame = id => Object.prototype.hasOwnProperty.call(HELPERS, id);
+
+function validateRules(rules){
+  const spans = [];
+  for(const [i, rule] of rules.entries()){
+    if(!allowedGame(rule.game) || !validTime(rule.start) || !validTime(rule.end)) return `请选择第 ${i + 1} 个时段的游戏，并填写开始和结束时间。`;
+    const start = minuteOf(rule.start), end = minuteOf(rule.end);
+    if(start === end) return `第 ${i + 1} 个时段的开始与结束不可相同。`;
+    spans.push({start, end:end > start ? end : 1440, row:i + 1});
+    if(end < start && end > 0) spans.push({start:0, end, row:i + 1});
+  }
+  spans.sort((a, b) => a.start - b.start);
+  for(let i = 1; i < spans.length; i++){
+    if(spans[i].start < spans[i - 1].end) return `时段 ${spans[i - 1].row} 与时段 ${spans[i].row} 重叠，请调整时间。`;
+  }
+  return '';
+}
+
+function appendRule(rule = {}){
+  const row = document.createElement('div');
+  row.className = 'rule';
+  row.innerHTML = '<label class="rule-game">游戏<select required></select></label>' +
+    '<label class="rule-start">开始<input type="time" step="60" required></label>' +
+    '<label class="rule-end">结束<input type="time" step="60" required></label>' +
+    '<button type="button" class="remove" aria-label="移除此时段">移除</button>';
+  const select = row.querySelector('select');
+  for(const game of GAMES.filter(g => allowedGame(g.id))){
+    const option = document.createElement('option');
+    option.value = game.id;
+    option.textContent = game.name;
+    select.appendChild(option);
+  }
+  if(rule.game) select.value = rule.game;
+  row.querySelector('.rule-start input').value = rule.start || '';
+  row.querySelector('.rule-end input').value = rule.end || '';
+  row.querySelector('.remove').addEventListener('click', () => {
+    if(scheduleBusy) return;
+    row.remove();
+    scheduleChanged();
+  });
+  scheduleRows.appendChild(row);
+}
+
+function readScheduleDraft(){
+  return {
+    enabled:$('scheduleEnabled').checked,
+    rules:[...scheduleRows.children].map(row => ({
+      game:row.querySelector('select').value,
+      start:row.querySelector('.rule-start input').value,
+      end:row.querySelector('.rule-end input').value
+    }))
+  };
+}
+
+function scheduleDirty(draft){
+  return !!savedSchedule && (draft.enabled !== savedSchedule.enabled || JSON.stringify(draft.rules) !== JSON.stringify(savedSchedule.rules));
+}
+
+function syncScheduleControls(){
+  const locked = scheduleBusy || !savedSchedule;
+  $('scheduleEnabled').disabled = $('scheduleAdd').disabled = locked;
+  $('scheduleSave').disabled = locked || !scheduleDirty(readScheduleDraft());
+  $('scheduleRetry').hidden = !scheduleLoadError;
+  $('scheduleRetry').disabled = scheduleBusy;
+  $('scheduleEmpty').hidden = !savedSchedule || scheduleRows.children.length > 0;
+  scheduleRows.querySelectorAll('select,input,button').forEach(el => { el.disabled = locked; });
+}
+
+function scheduleChanged(){
+  if(scheduleBusy || !savedSchedule) return;
+  setStatus('scheduleFeedback', scheduleDirty(readScheduleDraft()) ? '修改尚未保存。' : '');
+  syncScheduleControls();
+}
+
+function renderScheduleStatus(){
+  const view = observedSchedule || savedSchedule;
+  const enabled = view && typeof view.enabled === 'boolean' ? view.enabled : savedSchedule && savedSchedule.enabled;
+  const message = view && typeof view.message === 'string' ? view.message : '';
+  let label;
+  if(enabled === true){
+    const parts = ['定时已启用'];
+    if(message && message !== parts[0]) parts.push(message);
+    const current = view.current;
+    if(current && validTime(current.start) && validTime(current.end)){
+      const game = GAMES.find(g => g.id === current.game);
+      if(game && !(message.includes(current.start) && message.includes(current.end))) parts.push(`${game.name} ${current.start}–${current.end}`);
+    }
+    label = (scheduleStateOffline ? '实时状态暂不可用 · 上次：' : '') + parts.join(' · ');
+  }else if(enabled === false){
+    label = '定时未启用';
+  }else{
+    label = message || (scheduleLoadError ? '定时设置暂不可读' : '正在读取定时设置…');
+  }
+  setText($('scheduleLive'), label);
+}
+
+function acceptSchedule(data){
+  if(data.ok !== true || typeof data.enabled !== 'boolean' || !Array.isArray(data.rules) ||
+     !data.rules.every(rule => rule && allowedGame(rule.game) && validTime(rule.start) && validTime(rule.end))){
+    throw new Error('服务器返回的定时设置无效。');
+  }
+  savedSchedule = {...data, rules:data.rules.map(r => ({game:r.game, start:r.start, end:r.end}))};
+  observedSchedule = null;
+  scheduleStateFloor = stateSeq;
+  scheduleStateOffline = false;
+  $('scheduleEnabled').checked = savedSchedule.enabled;
+  scheduleRows.textContent = '';
+  savedSchedule.rules.forEach(appendRule);
+  renderScheduleStatus();
+}
+
+async function loadSchedule(){
+  if(scheduleBusy) return;
+  scheduleBusy = true;
+  scheduleLoadError = false;
+  syncScheduleControls();
+  setStatus('scheduleFeedback', '正在读取设置…', 'pending');
+  try{
+    acceptSchedule(await requestJson('/api/schedule'));
+    setStatus('scheduleFeedback', '');
+  }catch(error){
+    scheduleLoadError = true;
+    setStatus('scheduleFeedback', error.message || '读取定时设置失败。', 'error');
+    renderScheduleStatus();
+  }finally{
+    scheduleBusy = false;
+    syncScheduleControls();
+  }
+}
+
+async function saveSchedule(){
+  if(scheduleBusy || !savedSchedule) return;
+  const draft = readScheduleDraft();
+  if(!scheduleDirty(draft)) return;
+  const invalid = validateRules(draft.rules);
+  if(invalid){ setStatus('scheduleFeedback', invalid, 'error'); return; }
+  scheduleBusy = true;
+  syncScheduleControls();
+  setStatus('scheduleFeedback', '正在保存设置…', 'pending');
+  try{
+    acceptSchedule(await requestJson('/api/schedule', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(draft)
+    }));
+    setStatus('scheduleFeedback', '已保存。', 'ok');
+  }catch(error){
+    setStatus('scheduleFeedback', error.message || '保存失败，未清除修改。', 'error');
+  }finally{
+    scheduleBusy = false;
+    syncScheduleControls();
+  }
+}
+
+$('scheduleAdd').addEventListener('click', () => {
+  if(scheduleBusy || !savedSchedule) return;
+  appendRule();
+  scheduleChanged();
+});
+$('scheduleRetry').addEventListener('click', loadSchedule);
+$('scheduleSave').addEventListener('click', saveSchedule);
+scheduleForm.addEventListener('submit', e => e.preventDefault());
+scheduleForm.addEventListener('input', scheduleChanged);
+scheduleForm.addEventListener('change', scheduleChanged);
+
+/* ---------- 设备状态与只读预览独立刷新 ---------- */
+function applyState(s, seq){
+  latestState = s;
+  renderTasks(s);
+  if(seq > scheduleStateFloor){
+    if(s) observedSchedule = s.schedule && typeof s.schedule === 'object' ? s.schedule : null;
+    scheduleStateOffline = !s;
+    renderScheduleStatus();
+  }
+  const online = !!(s && s.adb);
+  $('dot').className = 'dot ' + (online ? 'on' : 'off');
+  $('connBadge').dataset.state = online ? 'on' : 'off';
+  setText($('connLabel'), online ? '手机在线' : s ? 'ADB 未连接' : '连接断开');
+  const front = s && (s.game_name || (s.foreground === 'com.zdanjian.zdanjian' ? '自动精灵' : s.foreground === 'com.coc.zkqcode' ? '紫孔雀' : ''));
+  setText($('fg'), front || 'Android 手机');
+  if(!s){
+    for(const id of ['bat', 'scr', 'age']) setText($(id), '-');
+    $('scr').dataset.state = '';
+    setText($('hud'), '连接断开');
+    setText($('hud2'), '');
+    return;
+  }
+  if(s.screen && s.screen[0]) dev = s.screen;
+  setText($('bat'), s.battery && s.battery.level ? s.battery.level + '%' + (s.battery.charging ? ' ⚡' : '') : '-');
+  const dim = s.screen_on && s.physical_screen_on === false;
+  setText($('scr'), s.screen_on == null ? '-' : (dim ? '仅息屏' : s.screen_on ? '亮' : '灭'));
+  $('scr').dataset.state = dim ? 'dim' : '';
+  renderPreviewAge();
+  setText($('hud'), online ? (front || '设备在线') : 'ADB 未连接');
+  setText($('hud2'), s.screen && s.screen[0] ? s.screen[0] + '×' + s.screen[1] : '');
+}
+
+function readState(fresh = false){
+  if(!fresh && stateInFlight) return stateInFlight;
+  const seq = ++stateSeq;
+  const pending = requestJson(fresh ? '/api/state?fresh=1' : '/api/state').then(state => {
+    if(seq === stateSeq) applyState(state, seq);
+    return state;
+  }, error => {
+    if(seq === stateSeq) applyState(null, seq);
+    throw error;
+  }).finally(() => { if(stateInFlight === pending) stateInFlight = null; });
+  stateInFlight = pending;
+  return pending;
+}
+
+let previewSeq = 0, previewShown = 0;
+function renderPreviewAge(){
+  const age = latestState && latestState.shot_age;
+  setText($('age'), activeView !== 'console' ? '未预览' : !rateMs ? '已暂停' : age == null ? '-' : age + 's');
+}
+function refreshShot(){
+  if(activeView !== 'console' || !rateMs || !latestState || !latestState.adb) return;
+  const seq = ++previewSeq;
+  const im = new Image();
+  im.onload = () => {
+    if(activeView === 'console' && rateMs && seq > previewShown){
+      previewShown = seq;
+      $('shot').src = im.src;
+    }
+  };
+  im.src = q('/api/screen.jpg?t=' + Date.now());
+}
+
+function setRate(ms){
+  rateMs = ms;
+  [...$('rate').children].forEach(b => b.classList.toggle('sel', +b.dataset.ms === ms));
+  syncPreview();
+}
+function syncPreview(){
+  if(previewTimer){ clearInterval(previewTimer); previewTimer = null; }
+  previewShown = previewSeq;
+  renderPreviewAge();
+  if(activeView === 'console' && rateMs > 0){
+    refreshShot();
+    previewTimer = setInterval(refreshShot, rateMs);
+  }
+}
+$('rate').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if(!b) return;
+  setRate(+b.dataset.ms);
+});
+
+function refresh(){ return readState().then(refreshShot).catch(() => {}); }
+
+/* ---------- 部落冲突账号进度 ---------- */
+let cocAccounts = [], cocLoading = false;
+const COC_CATEGORY_ORDER = ['主世界建筑','夜世界建筑','主世界英雄','夜世界英雄','主世界兵种','夜世界兵种','法术','攻城机器','战宠','主世界陷阱','夜世界陷阱','守护者','英雄装备'];
+function addCocStat(parent, label, value){
+  const card = document.createElement('div');
+  card.className = 'coc-stat';
+  const caption = document.createElement('span'); caption.textContent = label;
+  const text = document.createElement('b'); text.textContent = value == null || value === '' ? '—' : String(value);
+  card.append(caption, text); parent.appendChild(card);
+}
+function cocAccountTitle(account){
+  return account.name || account.tag || '未命名账号';
+}
+function renderCocAccountTabs(){
+  const strip = $('cocAccountStrip'), search = $('cocSearch').value.trim().toLocaleLowerCase();
+  strip.textContent = '';
+  const filtered = cocAccounts.filter(account =>
+    `${account.name || ''} ${account.tag || ''}`.toLocaleLowerCase().includes(search));
+  if(!filtered.length){
+    const empty = document.createElement('div'); empty.className = 'coc-empty';
+    empty.textContent = cocAccounts.length ? '没有匹配的账号。' : '等待账号首次同步或导入。';
+    strip.appendChild(empty); return;
+  }
+  let selected = $('cocAccount').value;
+  if(!filtered.some(account => account.tag === selected)){
+    selected = filtered[0].tag; $('cocAccount').value = selected;
+  }
+  for(const account of filtered){
+    const button = document.createElement('button'); button.type = 'button';
+    button.className = 'coc-account-tab'; button.setAttribute('aria-pressed', String(account.tag === selected));
+    const title = document.createElement('b'); title.textContent = cocAccountTitle(account);
+    const sub = document.createElement('small');
+    const tag = account.tag && !account.tag.startsWith('name:') && !account.tag.startsWith('data:') ? account.tag : '';
+    sub.textContent = [tag && tag !== cocAccountTitle(account) ? tag : '', account.town_hall ? '大本营 ' + account.town_hall : '', (account.upgrade_count || 0) + ' 项升级'].filter(Boolean).join(' · ');
+    button.append(title, sub);
+    button.addEventListener('click', () => { $('cocAccount').value = account.tag; renderCocProgress(); });
+    strip.appendChild(button);
+  }
+}
+function formatCocDuration(seconds){
+  seconds = Math.max(0, Math.floor(seconds));
+  const days = Math.floor(seconds / 86400); seconds %= 86400;
+  const hours = Math.floor(seconds / 3600); seconds %= 3600;
+  const minutes = Math.floor(seconds / 60); seconds %= 60;
+  if(days) return `${days}天${hours}小时`;
+  if(hours) return `${hours}小时${minutes}分`;
+  if(minutes) return `${minutes}分${seconds}秒`;
+  return `${seconds}秒`;
+}
+function updateCocTimers(){
+  const now = Date.now() / 1000;
+  document.querySelectorAll('.coc-timer[data-finish]').forEach(node => {
+    const finish = Number(node.dataset.finish);
+    if(!Number.isFinite(finish)) return;
+    const left = Math.ceil(finish - now);
+    node.textContent = left > 0 ? '剩余 ' + formatCocDuration(left) : '按快照预计已完成';
+  });
+}
+setInterval(updateCocTimers, 1000);
+let cocViewMode = 'upgrades', cocCurrentAccount = null;
+function setCocView(mode){
+  cocViewMode = mode === 'details' ? 'details' : 'upgrades';
+  $('cocUpgradePanel').hidden = !cocCurrentAccount || cocViewMode !== 'upgrades';
+  $('cocDetailsPanel').hidden = !cocCurrentAccount || cocViewMode !== 'details';
+  $('cocTabUpgrades').setAttribute('aria-pressed', String(cocViewMode === 'upgrades'));
+  $('cocTabDetails').setAttribute('aria-pressed', String(cocViewMode === 'details'));
+}
+const cocOpenGroups = new Map();
+function renderCocInventory(){
+  const account = cocCurrentAccount, host = $('cocInventory');
+  host.textContent = '';
+  if(!account) return;
+  const filter = $('cocItemSearch').value.trim().toLocaleLowerCase();
+  let matches = 0;
+  for(const category of account.inventory || []){
+    const items = (category.items || []).filter(item => `${item.name} ${category.name}`.toLocaleLowerCase().includes(filter));
+    if(filter && !items.length) continue;
+    matches += items.length;
+    const group = document.createElement('details'); group.className = 'coc-inventory-group';
+    const key = account.tag + ':' + category.name;
+    group.open = !!filter || (cocOpenGroups.has(key) ? cocOpenGroups.get(key) : category.name === '主世界建筑');
+    group.addEventListener('toggle', () => { if(!filter && group.isConnected) cocOpenGroups.set(key, group.open); });
+    const head = document.createElement('summary');
+    const label = document.createElement('span'); label.textContent = (category.icon || '🎮') + ' ' + category.name;
+    const count = document.createElement('small'); count.textContent = items.length + ' 项';
+    head.append(label, count);
+    const rows = document.createElement('div'); rows.className = 'coc-inventory-items';
+    if(!items.length){ const empty = document.createElement('p'); empty.className = 'coc-meta'; empty.textContent = '此类别没有项目。'; rows.appendChild(empty); }
+    for(const item of items){
+      const card = document.createElement('div'); card.className = 'coc-level-card';
+      const title = document.createElement('b'); title.textContent = item.name || '待识别项目';
+      const level = document.createElement('span'); level.className = 'coc-level'; level.textContent = item.level == null ? '等级 —' : 'Lv ' + item.level;
+      card.append(title, level);
+      if(item.count > 1 || item.upgrading){
+        const status = document.createElement('small'); status.textContent = [item.count > 1 ? '数量 ×' + item.count : '', item.upgrading ? '快照中正在升级' : ''].filter(Boolean).join(' · ');
+        card.appendChild(status);
+      }
+      rows.appendChild(card);
+    }
+    group.append(head, rows); host.appendChild(group);
+  }
+  if(!matches){
+    const empty = document.createElement('div'); empty.className = 'coc-empty'; empty.textContent = filter ? '没有匹配的项目。' : '快照中没有可展示的等级信息。'; host.appendChild(empty);
+  }
+}
+function renderCocBasicInfo(account){
+  const info = $('cocBasicInfo'); info.textContent = '';
+  addCocStat(info, '账号', cocAccountTitle(account));
+  addCocStat(info, '玩家标签', /^(name:|data:)/.test(account.tag || '') ? '未提供' : account.tag);
+  addCocStat(info, '大本营', account.town_hall ? '等级 ' + account.town_hall : '未提供');
+  addCocStat(info, '账号等级', account.player_level ?? '未提供');
+  addCocStat(info, '奖杯', account.trophies ?? '未提供');
+  addCocStat(info, '部落', account.clan_name || '未提供');
+  addCocStat(info, '区服', account.server === 'cn' ? '国服' : account.server === 'intl' ? '国际服' : '未标记');
+}
+function renderCocProgress(){
+  renderCocAccountTabs();
+  const tag = $('cocAccount').value;
+  const account = cocAccounts.find(item => item.tag === tag);
+  const summary = $('cocSummary'), list = $('cocUpgrades'), note = $('cocNote');
+  cocCurrentAccount = account || null;
+  $('cocViewTabs').hidden = !account;
+  setCocView(cocViewMode);
+  summary.textContent = ''; list.textContent = '';
+  if(!account){ summary.hidden = true; list.hidden = true; note.hidden = true; return; }
+  renderCocBasicInfo(account);
+  renderCocInventory();
+  summary.hidden = false;
+  addCocStat(summary, '账号', cocAccountTitle(account) + (account.tag && cocAccountTitle(account) !== account.tag ? ' · ' + account.tag : ''));
+  addCocStat(summary, '大本营', account.town_hall ? '等级 ' + account.town_hall : '未识别');
+  addCocStat(summary, '正在升级', account.upgrade_count + ' 项');
+  addCocStat(summary, '服区', account.server === 'cn' ? '国服' : account.server === 'intl' ? '国际服' : '未标记');
+  const metadata = document.createElement('details'); metadata.className = 'coc-snapshot-details';
+  const metadataLabel = document.createElement('summary'); metadataLabel.textContent = '同步详情';
+  const metadataBody = document.createElement('div'); metadataBody.className = 'coc-summary';
+  metadata.append(metadataLabel, metadataBody); summary.appendChild(metadata);
+  addCocStat(metadataBody, '游戏数据时间', account.exported_at || '未提供');
+  addCocStat(metadataBody, '服务器收到', account.received_text || '—');
+  const counts = (account.category_counts || []).filter(item => item.count > 0).map(item => item.name + ' ' + item.count).join(' · ');
+  if(counts){ const meta = document.createElement('div'); meta.className = 'coc-meta'; meta.textContent = '数据类别：' + counts; metadataBody.appendChild(meta); }
+  list.hidden = false;
+  if(!account.upgrades || !account.upgrades.length){
+    const empty = document.createElement('div'); empty.className = 'coc-empty'; empty.textContent = '这份快照没有正在升级的项目。'; list.appendChild(empty);
+  }else{
+    const groups = new Map();
+    for(const item of account.upgrades){
+      const category = item.category || '其他项目';
+      if(!groups.has(category)) groups.set(category, []);
+      groups.get(category).push(item);
+    }
+    const groupNames = [...groups.keys()].sort((a,b) => {
+      const ai = COC_CATEGORY_ORDER.indexOf(a), bi = COC_CATEGORY_ORDER.indexOf(b);
+      return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+    });
+    for(const category of groupNames){
+      const items = groups.get(category), group = document.createElement('section');
+      group.className = 'coc-category-group';
+      const head = document.createElement('h3'); head.className = 'coc-group-head';
+      const ico = document.createElement('span'); ico.className = 'coc-group-icon'; ico.textContent = items[0].category_icon || '🎮';
+      const label = document.createElement('span'); label.textContent = category;
+      const count = document.createElement('span'); count.className = 'coc-group-count'; count.textContent = String(items.length);
+      head.append(ico, label, count);
+      const rows = document.createElement('div'); rows.className = 'coc-upgrade-list';
+      for(const item of items){
+        const row = document.createElement('article'); row.className = 'coc-upgrade';
+        const itemIcon = document.createElement('span'); itemIcon.className = 'coc-item-icon';
+        itemIcon.textContent = item.category_icon || '🎮'; itemIcon.setAttribute('aria-hidden','true');
+        const title = document.createElement('b');
+        const level = item.level ? ` · 等级 ${item.level}${item.next_level ? ' → ' + item.next_level : ''}` : '';
+        const countText = item.count > 1 ? ` ×${item.count}` : '';
+        const itemName = /^项目 #/.test(item.name || '') ? '待识别项目' : (item.name || '未命名项目');
+        title.textContent = `${itemName}${level}${countText}`;
+        const timer = document.createElement('span'); timer.className = 'coc-timer';
+        if(account.timestamp && item.finish_at){
+          timer.dataset.finish = String(item.finish_at);
+          const left = Math.ceil(Number(item.finish_at) - Date.now()/1000);
+          timer.textContent = left > 0 ? '剩余 ' + formatCocDuration(left) : '按快照预计已完成';
+        }else timer.textContent = '快照剩余 ' + (item.timer_text || '未知');
+        const finish = item.finish_at ? new Date(Number(item.finish_at) * 1000).toLocaleString() : '';
+        if(finish){
+          const detail = document.createElement('small'); detail.textContent = '预计完成 ' + finish;
+          row.append(itemIcon, title, timer, detail);
+        }else row.append(itemIcon, title, timer);
+        rows.appendChild(row);
+      }
+      group.append(head, rows); list.appendChild(group);
+    }
+  }
+  note.hidden = false;
+}
+async function loadCocProgress(){
+  if(cocLoading) return;
+  cocLoading = true;
+  $('cocRefresh').disabled = true;
+  try{
+    const data = await requestJson('/api/coc/accounts');
+    if(!Array.isArray(data.accounts)) throw new Error('账号数据格式不正确。');
+    const old = $('cocAccount').value;
+    cocAccounts = data.accounts;
+    const select = $('cocAccount'); select.textContent = '';
+    if(!cocAccounts.length){
+      const option = document.createElement('option'); option.textContent = '等待账号数据'; option.value = ''; select.appendChild(option);
+      select.disabled = true;
+      renderCocProgress();
+      setStatus('cocStatus', '暂无账号数据。可手动导入 JSON，或开启紫孔雀「部落小工具」和「智能决策」，完成一次账号挂机后自动同步。');
+      return;
+    }
+    for(const item of cocAccounts){
+      const option = document.createElement('option'); option.value = item.tag;
+      option.textContent = cocAccountTitle(item) + (item.tag && cocAccountTitle(item) !== item.tag ? ' · ' + item.tag : '');
+      select.appendChild(option);
+    }
+    select.disabled = false;
+    select.value = cocAccounts.some(item => item.tag === old) ? old : cocAccounts[0].tag;
+    setStatus('cocStatus', `已同步 ${cocAccounts.length} 个账号。`);
+    renderCocProgress();
+  }catch(error){ setStatus('cocStatus', error.message || '读取账号进度失败。', 'error'); }
+  finally{ cocLoading = false; $('cocRefresh').disabled = false; }
+}
+$('cocTabUpgrades').addEventListener('click', () => setCocView('upgrades'));
+$('cocTabDetails').addEventListener('click', () => setCocView('details'));
+$('cocItemSearch').addEventListener('input', renderCocInventory);
+$('cocAccount').addEventListener('change', renderCocProgress);
+$('cocSearch').addEventListener('input', renderCocProgress);
+$('cocRefresh').addEventListener('click', loadCocProgress);
+$('cocImportForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const input = $('cocImportFile'), button = $('cocImportSubmit');
+  const file = input.files && input.files[0];
+  if(button.disabled || !file) return;
+  if(file.size > 8 * 1024 * 1024){
+    setStatus('cocImportStatus', '文件超过 8 MB，请选择较小的 JSON。', 'error');
+    return;
+  }
+  button.disabled = input.disabled = true;
+  setStatus('cocImportStatus', '正在读取并导入…', 'pending');
+  try{
+    let parsed;
+    try{ parsed = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); }
+    catch(e){ throw new Error('读不到有效的 JSON，请检查导出文件。'); }
+    const account = parsed && !Array.isArray(parsed) && typeof parsed === 'object' &&
+      Object.prototype.hasOwnProperty.call(parsed, 'account') ? parsed.account : parsed;
+    if(!account || typeof account !== 'object' || Array.isArray(account)){
+      throw new Error('请选择单个账号导出的 JSON 对象。');
+    }
+    const data = await requestJson('/api/coc/import', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({account})
+    });
+    if(!data.success) throw new Error(data.error || '导入失败，请重试。');
+    input.value = '';
+    setStatus('cocImportStatus', data.message || '导入成功，已更新账号列表。', 'ok');
+    await loadCocProgress();
+  }catch(e){
+    setStatus('cocImportStatus', e.message || '导入失败，请重试。', 'error');
+  }finally{
+    button.disabled = input.disabled = false;
+  }
+});
+
+/* ---------- 云端 ---------- */
+async function loadCloud(){
+  try{ cloud = await (await fetch(q('/api/cloud'))).json(); }
+  catch(e){ cloud = {ok:false}; }
+  const connected = !!(cloud && cloud.ok);
+  setText($('cloud'), connected ? '在线' : '离线');
+  $('cloud').dataset.state = connected ? 'on' : 'off';
+  return cloud;
+}
+
+/* ---------- 全屏控制 ---------- */
+async function openFull(){
+  if(activeView !== 'console') return;
+  const session = ++castSession;
+  $('ovl').classList.add('show');
+  const c = cloud && cloud.ok ? cloud : await loadCloud();
+  if(session !== castSession || activeView !== 'console' || !$('ovl').classList.contains('show')) return;
+  $('ovlcard').textContent = c && c.card_code ? c.card_code : '';
+  setCastMode(c && c.ok ? 'cloud' : 'adb', c);
+}
+
+function closeFull(){
+  ++castSession;
+  down = null;
+  $('ovl').classList.remove('show');
+  $('cast').src = 'about:blank';
+  if(castTimer){ clearInterval(castTimer); castTimer = null; }
+}
+
+function setCastMode(m, c){
+  if(activeView !== 'console' || !$('ovl').classList.contains('show')) return;
+  ++castSession;
+  down = null;
+  castMode = m;
+  [...$('castmode').children].forEach(b => b.classList.toggle('sel', b.dataset.m === m));
+  const isAdb = m === 'adb';
+  $('cast').style.display = isAdb ? 'none' : 'flex';
+  $('adbwrap').classList.toggle('show', isAdb);
+  if(castTimer){ clearInterval(castTimer); castTimer = null; }
+  if(isAdb){
+    $('cast').src = 'about:blank';
+    castAdb();
+    castTimer = setInterval(castAdb, 1000);
+  } else {
+    if(c && c.ok){ $('cast').src = c.share_url; }
+    else { toast('云端不可用，已切到 ADB', 'var(--red)'); setCastMode('adb'); }
+  }
+}
+$('castmode').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if(!b) return;
+  if(b.dataset.m === 'cloud' && !(cloud && cloud.ok)){ toast('云端未就绪，稍后再试', 'var(--red)'); return; }
+  setCastMode(b.dataset.m, cloud);
+});
+
+function castAdb(){
+  if(activeView !== 'console' || castMode !== 'adb' || !$('ovl').classList.contains('show')) return;
+  const session = castSession;
+  const im = new Image();
+  im.onload = () => { if(session === castSession) $('adbshot').src = im.src; };
+  im.src = q('/api/screen.jpg?t=' + Date.now());
+}
+
+/* 全屏里才响应触控 */
+const adbImg = $('adbshot');
+let down = null;
+const posOf = (el, e) => {
+  const r = el.getBoundingClientRect();
+  return {
+    x: Math.round((e.clientX - r.left) * dev[0] / r.width),
+    y: Math.round((e.clientY - r.top) * dev[1] / r.height)
+  };
+};
+adbImg.addEventListener('pointerdown', e => {
+  if(activeView !== 'console' || castMode !== 'adb' || !$('ovl').classList.contains('show')) return;
+  e.preventDefault();
+  down = {...posOf(adbImg, e), t: Date.now()};
+  adbImg.setPointerCapture(e.pointerId);
+});
+adbImg.addEventListener('pointerup', e => {
+  if(!down) return;
+  const p = posOf(adbImg, e);
+  if(Math.hypot(p.x - down.x, p.y - down.y) < 22){
+    post(`/api/tap?x=${p.x}&y=${p.y}`);
+    ripple(e, p);
+  } else {
+    post(`/api/swipe?x1=${down.x}&y1=${down.y}&x2=${p.x}&y2=${p.y}`);
+  }
+  down = null;
+});
+function ripple(e, p){
+  const wrap = $('adbwrap');
+  const r = wrap.getBoundingClientRect();
+  const d = document.createElement('div');
+  d.className = 'ripple';
+  d.style.left = (e.clientX - r.left) + 'px';
+  d.style.top = (e.clientY - r.top) + 'px';
+  wrap.appendChild(d);
+  setTimeout(() => d.remove(), 460);
+}
+
+/* ---------- 页面导航：保留原地址里的令牌以及各页草稿 ---------- */
+function showView(){
+  const hash = (location.hash || '').slice(1);
+  const page = hash === 'accounts' ? 'accounts' : 'console';
+  const previous = activeView;
+  document.body.classList.toggle('accounts-view', page === 'accounts');
+  if(previous === 'console' && $('ovl').classList.contains('show')) closeFull();
+  if(page !== previous){
+    activeView = page;
+    for(const id of Object.keys(VIEWS)){
+      const selected = id === page;
+      $('view-' + id).hidden = !selected;
+      const link = $('nav-' + id);
+      if(selected) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    document.title = '游戏云控 · ' + VIEWS[page];
+    syncPreview();
+    if(page === 'console' && !savedSchedule && !scheduleBusy) loadSchedule();
+    if(page === 'accounts') loadCocProgress();
+    else if($('runLog').open) loadRunLog();
+  }
+  // Older bookmarks still open their corresponding section in the console.
+  if(Object.prototype.hasOwnProperty.call(CONSOLE_SECTIONS, hash)){
+    $(CONSOLE_SECTIONS[hash]).scrollIntoView({block:'start'});
+  }else if(previous !== null){
+    window.scrollTo(0, 0);
+  }
+}
+window.addEventListener('hashchange', showView);
+renderTasks(null);
+showView();
+refresh();
+loadCloud();
+setInterval(() => readState().catch(() => {}), 2000);
+setInterval(renderElapsed, 1000);
+setInterval(loadRunLog, 10000);
+setInterval(loadCloud, 30000);
+setInterval(() => { if(activeView === 'accounts') loadCocProgress(); }, 30000);
+</script>
+</body>
+</html>

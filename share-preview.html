@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; script-src 'none'; form-action 'none'; base-uri 'none'">
+<title>游戏面板 · 界面演示</title>
+<style>
+:root{color-scheme:light;--bg:#f2f6fc;--card:#fff;--ink:#192b45;--muted:#687a91;--line:#e0e8f2;--blue:#3567bc;--green:#16845a;--gold:#a36a19;--shadow:0 8px 26px #25446d0b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(45rem 26rem at 15% -12rem,#dfebff 0,transparent 75%),var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}.wrap{max-width:900px;margin:auto;padding:22px 18px 48px}.demo{display:flex;align-items:center;gap:8px;margin:0 0 14px;color:#586d88;font-size:11px}.demo span{padding:3px 9px;border-radius:999px;background:#e5edfa;color:#345c9a;font-weight:700}.title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.title h1{margin:0;font-size:24px;letter-spacing:.01em}.title p{margin:3px 0 0;color:var(--muted);font-size:12px}.sync{padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--blue);font:inherit;font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.stat{padding:13px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{display:block;margin-top:4px;font-size:17px}.section{padding:15px;margin:13px 0}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.head h2{margin:0;font-size:16px}.head small{color:var(--muted);font-size:11px}.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.game{min-width:0;padding:13px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#fff,#fafcff)}.game b{display:block;font-size:14px}.game p{margin:5px 0;color:var(--muted);font-size:11px}.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;background:#edf7f1;color:var(--green);font-size:10px;font-weight:700}.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.game:nth-child(2) .badge{background:#fff5e6;color:var(--gold)}.preview{display:grid;place-items:center;min-height:175px;border:1px dashed #cbd8e9;border-radius:13px;background:linear-gradient(140deg,#f5f8fd,#ebf1fa);color:var(--muted);text-align:center}.preview b{display:block;color:#536984;font-size:13px}.preview small{display:block;margin-top:5px;font-size:10px}.toolbar{display:flex;gap:8px;overflow:auto;padding:2px 0 10px}.account{flex:none;min-width:150px;padding:9px 12px;border:1px solid var(--line);border-radius:13px;background:#fff}.account.active{border-color:#8da9dc;background:#edf3ff}.account b,.account small{display:block;white-space:nowrap}.account b{font-size:12px}.account small{margin-top:3px;color:var(--muted);font-size:10px}.tabs{display:flex;gap:5px;padding:4px;margin:8px 0 12px;border-radius:11px;background:#edf2f8}.tab{flex:1;padding:8px;border-radius:8px;color:var(--muted);text-align:center;font-size:12px}.tab.active{background:#fff;color:var(--blue);font-weight:700;box-shadow:0 2px 7px #25446d10}.groups{display:grid;gap:10px}.group{padding:11px;border:1px solid var(--line);border-radius:13px;background:#fff}.group h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:13px}.count{padding:1px 7px;border-radius:99px;background:#eaf1fc;color:var(--blue);font-size:10px}.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 9px;border-radius:9px;background:#f5f8fc;font-size:11px}.item b{font-size:11px}.item span{color:#3c65aa;font-weight:700;white-space:nowrap}.upgrade{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:10px 11px;border-left:4px solid #31aa7c;border-radius:10px;background:#f7faff;font-size:12px}.upgrade+.upgrade{margin-top:7px}.upgrade small{grid-column:1/-1;color:var(--muted);font-size:10px}.timer{color:var(--gold);font-size:11px;font-weight:700;white-space:nowrap}.foot{margin:14px 2px 0;color:var(--muted);font-size:10px}.nav{position:sticky;bottom:8px;display:flex;justify-content:center;gap:8px;max-width:400px;margin:22px auto 0;padding:6px;border:1px solid var(--line);border-radius:15px;background:#ffffffed;box-shadow:0 5px 22px #25446d1b}.nav b{flex:1;padding:9px;border-radius:10px;color:var(--muted);text-align:center;font-size:12px}.nav b:first-child{background:#eaf1ff;color:var(--blue)}
+@media(max-width:520px){.wrap{padding:15px 12px 32px}.title h1{font-size:20px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:14px}.section{padding:12px}.games{gap:7px}.game{padding:10px}.game b{font-size:13px}.items{grid-template-columns:1fr}.preview{min-height:145px}.account{min-width:140px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="demo"><span>静态演示</span>页面中的账号、状态和时间均为虚构示例</p>
+  <header class="title"><div><h1>游戏云控面板</h1><p>设备控制 · 游戏任务 · 账号进度</p></div><button class="sync" type="button">刷新状态</button></header>
+
+  <section class="stats" aria-label="设备状态示例">
+    <div class="stat"><small>手机连接</small><b>在线</b></div>
+    <div class="stat"><small>电量</small><b>示例 · 78%</b></div>
+    <div class="stat"><small>当前画面</small><b>已连接</b></div>
+  </section>
+
+  <section class="panel section">
+    <div class="head"><h2>手机预览</h2><small>示例画面区域</small></div>
+    <div class="preview"><div><b>设备画面预览</b><small>分享演示不包含真实设备截图</small></div></div>
+  </section>
+
+  <section class="panel section">
+    <div class="head"><h2>游戏任务</h2><small>演示按钮 · 不会执行操作</small></div>
+    <div class="games">
+      <article class="game"><b>🥷 火影忍者</b><p>一键启动 · 示例脚本</p><span class="badge">待启动</span></article>
+      <article class="game"><b>🏰 部落冲突</b><p>一键启动 · 示例助手</p><span class="badge">待启动</span></article>
+    </div>
+  </section>
+
+  <section class="panel section">
+    <div class="head"><h2>账号进度</h2><small>示例账号 2 个</small></div>
+    <div class="toolbar" aria-label="虚构账号示例">
+      <div class="account active"><b>演示村庄甲</b><small>#DEMO01 · 大本营 16</small></div>
+      <div class="account"><b>演示村庄乙</b><small>#DEMO02 · 大本营 15</small></div>
+    </div>
+    <div class="tabs"><div class="tab active">升级动态</div><div class="tab">账号详情</div></div>
+    <div class="groups">
+      <section class="group"><h3>🏰 主世界建筑 <span class="count">2 项</span></h3>
+        <div class="upgrade"><b>大本营 · 等级 15 → 16</b><span class="timer">剩余 2天 4小时</span><small>预计完成：示例时间</small></div>
+        <div class="upgrade"><b>法师塔 · 等级 10 → 11</b><span class="timer">剩余 7小时 20分</span><small>预计完成：示例时间</small></div>
+      </section>
+      <section class="group"><h3>🛡️ 主世界英雄 <span class="count">1 项</span></h3>
+        <div class="upgrade"><b>弓箭女皇 · 等级 75 → 76</b><span class="timer">剩余 10小时</span><small>预计完成：示例时间</small></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel section">
+    <div class="head"><h2>账号详情 · 示例</h2><small>基本信息与分类等级</small></div>
+    <div class="stats">
+      <div class="stat"><small>账号名称</small><b>演示村庄甲</b></div>
+      <div class="stat"><small>玩家标签</small><b>#DEMO01</b></div>
+      <div class="stat"><small>奖杯</small><b>示例 · 5,200</b></div>
+    </div>
+    <div class="groups">
+      <section class="group"><h3>🏰 主世界建筑 <span class="count">示例</span></h3><div class="items"><div class="item"><b>加农炮</b><span>Lv 18</span></div><div class="item"><b>箭塔</b><span>Lv 19</span></div><div class="item"><b>法师塔</b><span>Lv 10</span></div><div class="item"><b>部落城堡</b><span>Lv 11</span></div></div></section>
+      <section class="group"><h3>⚔️ 主世界兵种 <span class="count">示例</span></h3><div class="items"><div class="item"><b>野蛮人</b><span>Lv 12</span></div><div class="item"><b>弓箭手</b><span>Lv 12</span></div><div class="item"><b>飞龙</b><span>Lv 10</span></div><div class="item"><b>法师</b><span>Lv 12</span></div></div></section>
+    </div>
+  </section>
+
+  <p class="foot">此文件为离线静态样稿：无脚本、无网络请求、无表单、无真实账号数据、无服务地址或访问凭据。请分享此演示文件，不要分享带访问令牌的真实面板链接。</p>
+  <nav class="nav" aria-label="示例导航"><b>控制台</b><b>账号进度</b></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.token
+.coc-auth.json
+cp.json
+*.sqlite3
+*.sqlite3-*
+*.db
+*.log
+scrcpy-server-v2.4.jar
